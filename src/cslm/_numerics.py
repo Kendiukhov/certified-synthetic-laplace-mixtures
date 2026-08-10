@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from scipy.integrate import trapezoid
 
 
 def normal_expectation(
@@ -46,7 +47,7 @@ def normalise_grid_density(
         raise ValueError("grid and density must be matching one-dimensional arrays")
     if np.any(np.diff(grid) <= 0.0) or np.any(density < 0.0):
         raise ValueError("grid must increase and density must be nonnegative")
-    mass = float(np.trapz(density, grid))
+    mass = float(trapezoid(density, grid))
     if not np.isfinite(mass) or mass <= 0.0:
         raise ValueError("density has no finite positive mass on the grid")
     return density / mass
@@ -72,6 +73,6 @@ def grid_probability_distances(
     ) * increments
     cdf_difference[1:] = np.cumsum(trapezoids)
     return {
-        "wasserstein_1": float(np.trapz(np.abs(cdf_difference), grid)),
-        "total_variation": float(0.5 * np.trapz(np.abs(first - second), grid)),
+        "wasserstein_1": float(trapezoid(np.abs(cdf_difference), grid)),
+        "total_variation": float(0.5 * trapezoid(np.abs(first - second), grid)),
     }

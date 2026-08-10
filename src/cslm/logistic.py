@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.integrate import quad
+from scipy.integrate import quad, trapezoid
 from scipy.optimize import brentq
 from scipy.special import expit, gammaln, logsumexp
 
@@ -628,11 +628,11 @@ def logistic_distribution_metrics(
     )
     exact_grid_masses = np.concatenate(
         (
-            [float(np.trapz(target_density, grid))],
-            np.trapz(exact_component_densities, grid, axis=1),
+            [float(trapezoid(target_density, grid))],
+            trapezoid(exact_component_densities, grid, axis=1),
         )
     )
-    laplace_grid_masses = np.trapz(laplace_component_densities, grid, axis=1)
+    laplace_grid_masses = trapezoid(laplace_component_densities, grid, axis=1)
     ideal_exact_density = reference.predictive_count_weights @ exact_component_densities
     ideal_laplace_density = (
         reference.predictive_count_weights @ laplace_component_densities
