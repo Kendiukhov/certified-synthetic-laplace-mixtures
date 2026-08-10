@@ -1045,7 +1045,11 @@ def _write_csv(path: Path, records: list[dict[str, Any]]) -> None:
     if not records:
         raise ValueError("cannot write an empty raw-result table")
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=_fieldnames(records))
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=_fieldnames(records),
+            lineterminator="\n",
+        )
         writer.writeheader()
         writer.writerows(records)
 

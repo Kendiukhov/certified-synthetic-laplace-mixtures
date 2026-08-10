@@ -47,6 +47,8 @@ def test_logistic_smoke_run_and_raw_outputs(tmp_path) -> None:
     assert len(result.trials) == 2
     assert all(record["covered"] for record in result.trials)
     paths = write_experiment_outputs(result, tmp_path, prefix="logistic_test")
+    assert b"\r\n" not in paths["trials_csv"].read_bytes()
+    assert b"\r\n" not in paths["trajectories_csv"].read_bytes()
     with paths["trials_csv"].open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     with paths["summary_json"].open() as handle:

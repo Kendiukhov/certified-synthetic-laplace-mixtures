@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +30,7 @@ _SCENARIO_ORDER = [
 _SCENARIO_LABELS = {
     "nominal": "Nominal",
     "informative_prior": "Informative prior",
-    "too_small_synthetic_n": "Small synthetic $n$",
+    "too_small_synthetic_n": "Small $N$",
     "incompatible_generator": "Incompatible",
     "weak_curvature": "Weak curvature",
 }
@@ -111,28 +112,42 @@ def _ordered_scenarios(present: set[str]) -> list[str]:
 def _plot_certificate_trajectories(
     inputs: dict[str, dict[str, Any]], output_directory: Path
 ) -> dict[str, Path]:
-    column_count = max(
-        len(_ordered_scenarios(set(inputs[family]["trajectories"]["scenario"])))
-        for family in ("gaussian", "logistic")
+    families = ("gaussian", "logistic")
+    scenario_lists = {
+        family: _ordered_scenarios(
+            set(inputs[family]["trajectories"]["scenario"])
+        )
+        for family in families
+    }
+    grid_columns = math.lcm(
+        *(len(scenarios) for scenarios in scenario_lists.values())
     )
-    figure, axes = plt.subplots(
-        2,
-        column_count,
-        figsize=(7.4, 4.25),
-        sharex=True,
-        sharey=True,
-        squeeze=False,
-        constrained_layout=True,
-    )
-    for row, family in enumerate(("gaussian", "logistic")):
+    figure = plt.figure(figsize=(7.4, 4.25), constrained_layout=True)
+    grid = figure.add_gridspec(2, grid_columns)
+    axes_by_family: dict[str, list[plt.Axes]] = {}
+    shared_axis: plt.Axes | None = None
+    for row, family in enumerate(families):
+        scenarios = scenario_lists[family]
+        column_span = grid_columns // len(scenarios)
+        family_axes: list[plt.Axes] = []
+        for column in range(len(scenarios)):
+            axis = figure.add_subplot(
+                grid[row, column * column_span : (column + 1) * column_span],
+                sharex=shared_axis,
+                sharey=shared_axis,
+            )
+            if shared_axis is None:
+                shared_axis = axis
+            family_axes.append(axis)
+        axes_by_family[family] = family_axes
+
+    for row, family in enumerate(families):
         trajectories = inputs[family]["trajectories"]
-        scenarios = _ordered_scenarios(set(trajectories["scenario"]))
+        scenarios = scenario_lists[family]
         tolerance = float(inputs[family]["summary"]["settings"]["tolerance"])
-        for column, axis in enumerate(axes[row]):
-            if column >= len(scenarios):
-                axis.set_visible(False)
-                continue
-            scenario = scenarios[column]
+        for column, (axis, scenario) in enumerate(
+            zip(axes_by_family[family], scenarios, strict=True)
+        ):
             frame = trajectories.loc[
                 trajectories["scenario"] == scenario
             ].sort_values("sample_count")
@@ -175,12 +190,12 @@ def _plot_certificate_trajectories(
             axis.set_xscale("log", base=2)
             axis.set_title(_SCENARIO_LABELS.get(scenario, scenario.replace("_", " ")))
             axis.grid(axis="y", color="#D7D7D7", linewidth=0.5)
+            axis.tick_params(labelleft=column == 0, labelbottom=row == 1)
             if column == 0:
                 axis.set_ylabel(
                     f"{_FAMILY_LABELS[family]}\nobservable error bound"
                 )
-            if row == 1:
-                axis.set_xlabel("Mixture components $M$")
+    figure.supxlabel("Mixture components $M$")
     legend_handles = [
         Patch(facecolor=_COLORS["synthetic"], alpha=0.72, label="Synthetic bias"),
         Patch(facecolor=_COLORS["mixture"], alpha=0.72, label="Finite mixture"),
@@ -220,7 +235,7 @@ def _plot_coverage(
             provider_rates.append(float(summary["provider_coverage_rate"]))
             provider_intervals.append(summary["provider_coverage_wilson_95"])
     positions = np.arange(len(labels), dtype=float)
-    figure, axis = plt.subplots(figsize=(7.2, 2.7), constrained_layout=True)
+    figure, axis = plt.subplots(figsize=(7.2, 2.9), constrained_layout=True)
     for offset, rates, intervals, color, marker, label in (
         (
             -0.11,
@@ -263,7 +278,14 @@ def _plot_coverage(
         va="bottom",
         fontsize=7,
     )
-    axis.set_xticks(positions, labels)
+    axis.set_xticks(
+        positions,
+        labels,
+        rotation=16,
+        ha="right",
+        rotation_mode="anchor",
+        fontsize=6.3,
+    )
     axis.set_ylim(0.93, 1.005)
     axis.set_ylabel("Empirical coverage (Wilson 95% CI)")
     axis.grid(axis="y", color="#D7D7D7", linewidth=0.5)

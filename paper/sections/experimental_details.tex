@@ -41,6 +41,14 @@ are fixed at $0.5$, 128, and $\alpha=0.05$.  The repeated TV audit uses the
 same prefixes and a 2,049-point grid only for the realized-distance
 comparison; its upper bound is analytic.
 
+The two Gaussian target expectations use 64 Gauss--Hermite nodes, and every
+realized component uses 24.  We recompute the targets with 128 nodes and all
+5,000 downstream and augmented components in the first run of each scenario
+with 48 nodes.  The largest absolute change is $5.56\times10^{-16}$; each
+scenario's orders, component count, and maximum change are stored in the
+committed summary artifact.  Node doubling is a convergence diagnostic, not
+an interval-certified integration-error bound.
+
 Here are the closed forms used in those reference calculations.  For
 independent $U\sim\mathcal N(m_i,\Sigma_i)$ and
 $V\sim\mathcal N(m_j,\Sigma_j)$, completing the square for the
@@ -141,12 +149,19 @@ $4.99\times10^{-12}$ for a sigmoid expectation; the implementation rejects a
 reference calculation above $10^{-9}$.  The largest predictive-mass error is
 $1.74\times10^{-14}$.
 
-% TODO_FINAL_RUN: replace the informative-prior grid-resolution delta below.
+Laplace sigmoid expectations use 64-node Gauss--Hermite quadrature.  Repeating
+every enumerated target, downstream component, and augmented component with
+128 nodes changes the value by at most $3.33\times10^{-16}$ outside the
+weak-curvature scenario and by $4.11\times10^{-6}$ within it.  These maxima
+are retained by scenario in the summary artifact.  The theorem controls the
+exact Gaussian expectation; an application requiring a formal certificate
+for its floating-point evaluation must add a verified numerical-error term.
+
 Distributional reference curves use an 8,193-point grid.  Its interval
 extends at least ten prior standard deviations and ten inverse square roots of
 the smallest enumerated curvature beyond all enumerated modes.  Repeating the
 calculation on 4,097 points changes any reported grid metric by at most
-$1.09\times10^{-6}$ (nominal), \textbf{TBD} (informative prior),
+$1.09\times10^{-6}$ (nominal), $8.08\times10^{-7}$ (informative prior),
 $3.87\times10^{-6}$ (small $N$), $4.08\times10^{-6}$ (incompatible), and
 $1.46\times10^{-4}$ (weak curvature).
 The largest exact-posterior grid-mass error is $3.56\times10^{-15}$ and the
@@ -169,8 +184,7 @@ point diagnostics, not interval-arithmetic proofs.
     Scenario & $M$ & Grid points & $W_1$ decomposition & TV decomposition\\
     \midrule
     Nominal        &  512 & 8193 & .15782 / .01394 / .01370 / .13998 & .20304 / .01684 / .01014 / .18268\\
-    % TODO_FINAL_RUN: replace representative informative-prior grid values.
-    Informative prior & \textbf{TBD} & 8193 & \textbf{TBD} & \textbf{TBD}\\
+    Informative prior &  256 & 8193 & .14214 / .01245 / .00452 / .13373 & .19673 / .02166 / .00485 / .17707\\
     Small $N$      & 1024 & 8193 & .50300 / .02041 / .02568 / .48301 & .44112 / .01097 / .01350 / .43107\\
     Incompatible   & 5000 & 8193 & 1.23581 / .00548 / .05209 / 1.18808 & .82052 / .00534 / .02945 / .80418\\
     Weak curvature & 5000 & 8193 & 1.53802 / .05661 / .67525 / .91299 & .31655 / .00694 / .06895 / .25939\\
@@ -277,8 +291,7 @@ because the two target posteriors are identical by benchmark construction.
     Gaussian & Small $N$      & 5000 & .03136 & .09226 & .12271 &   0\%\\
     Gaussian & Incompatible   & 5000 & .11155 & .17246 & .20291 &   0\%\\
     Logistic & Nominal        & 5000 & .01446 & .21309 & .32351 &   0\%\\
-    % TODO_FINAL_RUN: replace trial-dependent informative-prior provider means.
-    Logistic & Informative prior & \textbf{TBD} & .03171 & \textbf{TBD} & \textbf{TBD} & \textbf{TBD}\\
+    Logistic & Informative prior & 4096 & .03171 & .13122 & .17982 & 100\%\\
     Logistic & Small $N$      & 5000 & .07911 & .26407 & .33797 &   0\%\\
     Logistic & Incompatible   & 5000 & .20505 & .54008 & .71785 &   0\%\\
     Logistic & Weak curvature & 5000 & .00000 & 1.00000 & 2.03045 &   0\%\\

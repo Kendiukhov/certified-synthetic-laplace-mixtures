@@ -73,8 +73,8 @@
 
 ## Narrative
 
-The paper's memorable statement should be: *generate synthetic datasets until
-the uncertainty from using finitely many of them is no larger than the errors
-that more datasets cannot fix*. The three reported terms explain whether the
-next unit of computation should be spent on more synthetic datasets, larger
-synthetic datasets, or a better component approximation/model.
+The paper's operational statement should be: *generate synthetic datasets
+until the sum of the three certified terms is below the registered tolerance*.
+The three reported terms explain whether the next unit of computation should
+be spent on more synthetic datasets, larger synthetic datasets, or a better
+component approximation/model.
