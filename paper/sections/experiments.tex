@@ -1,0 +1,271 @@
+\section{Controlled experiments}
+\label{sec:experiments}
+
+The experiments ask three deliberately narrow questions.  Does the
+first-passing rule cover the error of the predeclared query?  Does it stop when
+the finite-mixture term is the only material uncertainty?  Does it refuse to
+stop when synthesis bias or a component diagnostic already exceeds the
+tolerance?  These are validation benchmarks for the certificate, not evidence
+that a particular production synthesizer is accurate.
+
+\subsection{Benchmarks and protocol}
+
+We use the bounded query
+\[
+  f(\theta)=\operatorname{sigmoid}(\theta)
+  =(1+\exp(-\theta))^{-1}\in[0,1],
+\]
+fixed before every run.  The Gaussian benchmark is a conjugate scalar
+location model with prior $\mathcal N(0,2^2)$, observation standard deviation
+one, and observed sufficient statistics $(n_z,\bar z)=(40,0.8)$.  Its nominal,
+small-$N$, and incompatible scenarios use synthetic dataset sizes
+$N=40,3,200$, respectively.  The incompatible generator adds $0.6$ to the
+synthetic location while the downstream analyst fits the unshifted model.
+Every component posterior is Gaussian, so its Laplace error is exactly zero.
+
+The non-Gaussian benchmark is intercept-only binomial logistic regression.
+The nominal target observes 20 successes in 30 trials under a
+$\mathcal N(0,1)$ prior.  The nominal and incompatible scenarios use $N=40$;
+the latter adds $1.6$ to the provider's synthetic logit, which the analyst
+again ignores.  The small-$N$ scenario uses $N=4$.  An informative-prior
+scenario retains the nominal counts and $N=40$ but reduces the prior standard
+deviation to $0.5$; it tests whether stronger certified curvature makes the
+provider audit actionable without changing its tolerance.  A weak-curvature
+stress test observes 3 successes in 6 trials, uses $N=6$, and replaces the
+prior standard deviation by 10.  Reference posterior query values are
+computed by one-dimensional adaptive quadrature.  Each Laplace component receives the
+query-specific transport bound in (M25e).  We also evaluate the
+componentwise TV diagnostic of \citet[Theorem~17]{kasprzak2025laplace}; when it
+is valid and smaller, its TV bound is also a valid bound on this unit-range
+query.  We therefore use the pointwise minimum, with the transport result as a
+fail-safe fallback.
+
+For each of the eight scenarios we run 1,000 independent repetitions.  We
+inspect the predeclared checkpoints
+\[
+  M\in\{32,64,128,256,512,1024,2048,4096,5000\},
+\]
+use total failure probability $\alpha=0.05$, and return ``not certified'' if
+no checkpoint passes.  The tolerance is $0.10$ for Gaussian experiments and
+$0.20$ for logistic experiments.  Polynomial alpha spending makes the
+Hoeffding radius \citep{hoeffding1963probability} simultaneous across these
+looks.  In this controlled study the external synthesis input is the
+deterministic reference finite-$N$ query bias (high-accuracy Gauss--Hermite
+evaluation for Gaussian laws and adaptive quadrature for logistic laws).  This is an oracle input used
+to isolate finite-mixture and component behavior; it is not estimated from
+released synthetic data.  We
+separately run the provider-assisted paired audit with target-gap budget zero,
+which is correct by construction of these joint models and is not inferred
+from the synthetic transcript.  Appendix~\ref{app:experimental-details}
+gives the full generative and numerical protocol.
+
+The theorem-backed headline guarantee is only for the registered sigmoid
+expectation.  Logistic $W_1$ and TV distances reported below are numerical
+grid evaluations, not certificates.  The Gaussian RBF maximum mean
+discrepancy (MMD) and density-envelope TV experiments are separate
+distribution-level audits under their additional assumptions.
+
+\subsection{The stopping rule covers, but is intentionally conservative}
+
+% Source: artifacts/results/gaussian_summary.json and
+% artifacts/results/logistic_summary.json from the final 1,000-trial run.
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \caption{Adaptive query results.  Values are means over 1,000 runs.
+  ``Cert.'' is the certificate at the reported checkpoint, ``error'' is its
+  evaluation-only realized query error, and ``fixed error'' uses all 5,000
+  components.  Oracle is the first checkpoint where the unobservable realized
+  error crosses the tolerance; it is a comparison, not a valid stopping rule.
+  Parentheses give stop rates.  Provider uses the paired bias audit.}
+  \label{tab:adaptive-results}
+  \begin{tabular}{llrrrrrrrr}
+    \toprule
+    Model & Scenario & $\eta$ & Stop & $M$ & Cert. & Error &
+    Fixed error & Oracle $M$ (stop) & Provider $M$ (stop)\\
+    \midrule
+    Gaussian & Nominal      & .10 & 100\% &  512 & .0880 & .00304 & .00295 &   32.0 (100\%) & 5000 (100\%)\\
+    Gaussian & Small $N$    & .10 & 100\% & 1024 & .0930 & .03156 & .03135 &   32.0 (100\%) & 5000 (0\%)\\
+    Gaussian & Incompatible & .10 &   0\% & 5000 & .1408 & .11152 & .11152 & 4960.3 (0.8\%) & 5000 (0\%)\\
+    Logistic & Nominal      & .20 & 100\% &  512 & .1795 & .01698 & .01693 &   32.0 (100\%) & 5000 (0\%)\\
+    % TODO_FINAL_RUN: replace all trial-dependent informative-prior entries.
+    Logistic & Informative prior & .20 & 100\% & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD} & \textbf{TBD}\\
+    Logistic & Small $N$    & .20 & 100\% & 1024 & .1842 & .08192 & .08187 &   32.0 (100\%) & 5000 (0\%)\\
+    Logistic & Incompatible & .20 &   0\% & 5000 & .3817 & .19927 & .19927 &  461.3 (97.6\%) & 5000 (0\%)\\
+    Logistic & Weak curvature & .20 & 0\% & 5000 & 1.0293 & .00236 & .00236 & 32.0 (100\%) & 5000 (0\%)\\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+The external-budget certificate covered the realized query error in all
+1,000 runs of every scenario.  The provider-audit certificate did as well.
+For 1,000 successes in 1,000 trials, the two-sided 95\% Wilson interval is
+$[0.9962,1.0000]$.  Complete empirical coverage should not be read as exact
+95\% calibration: it is evidence of the visible conservatism in
+\cref{tab:adaptive-results}.
+
+The stopping decisions match the intended failure modes.  In both nominal
+models the rule stops at $M=512$; reducing $N$ increases the irreducible query
+bias and moves the crossing to $M=1024$.  The Gaussian incompatible bias is
+$0.11155>0.10$, so no $M$ can pass.  In the logistic incompatible case the
+mean irreducible certified floor is $0.35237>0.20$, comprising synthesis bias
+$0.20505$ and a conservative mean component bound near $0.14732$.  The
+weak-curvature query happens to be accurate---mean error $0.00236$---but the
+component bound is the diameter one, so the method correctly abstains rather
+than treating favorable error cancellation as evidence.  The oracle's
+97.6\% stop rate in the incompatible logistic case illustrates exactly why
+realized error is not a usable stopping statistic.
+
+% TODO_FINAL_RUN: replace both informative-prior stopping checkpoints below.
+The informative-prior logistic case isolates the opposite curvature regime.
+Its stronger global curvature reduces the expected selected component bound
+from $0.07996$ in the nominal logistic case to $0.01539$.  In the final run,
+the external rule stops at $M=\textbf{TBD}$ and the paired provider rule stops
+at $M=\textbf{TBD}$, providing a non-Gaussian example in which the computable
+provider interface reaches the unchanged tolerance.
+
+Using all 5,000 components barely changes the mean query errors relative to
+the adaptive estimates.  Conversely, the oracle stops at 32 components in
+all nominal runs, so the price of a simultaneous distribution-free guarantee
+is substantial: the certified nominal rule uses 16 times as many components.
+This comparison measures conservatism, not avoidable implementation overhead;
+the oracle observes the unknown target error and can benefit from cancellation
+among the three terms.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.96\textwidth]{figures/adaptive_budget_comparison.pdf}
+  \caption{Certified adaptive budget versus the evaluation-only oracle first
+  crossing.  Bars show mean $M$ on a log scale; labels give certified/oracle
+  stop rates.  A bar at 5,000 for a non-stopping scenario denotes exhaustion
+  of the predeclared budget, not successful certification.}
+  \label{fig:adaptive-budget}
+\end{figure*}
+
+\subsection{Component diagnostics expose when Laplace is the bottleneck}
+
+% Source: artifacts/results/logistic_summary.json; probabilities are under
+% each scenario's exact finite posterior-predictive count distribution.
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{Logistic component diagnostics under the exact predictive count
+  law.  ``Applied'' means all KGB assumptions passed for at least one
+  predeclared radius pair; ``$<1$'' means its capped TV bound was nontrivial.
+  The last three columns are expected query bounds.  ``Used'' is the
+  componentwise minimum of the transport and KGB bounds.}
+  \label{tab:kgb-diagnostics}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Scenario & KGB applied & KGB $<1$ & $\E[e_{\rm tr}]$ &
+    $\E[e_{\rm KGB}]$ & $\E[e_{\rm used}]$\\
+    \midrule
+    Nominal        & 99.985\% & 71.529\% & .08526 & .43554 & .07996\\
+    Informative prior & 99.999\% & 59.310\% & .01539 & .51368 & .01539\\
+    Small $N$      & 78.906\% &  0.000\% & .04345 & 1.00000 & .04345\\
+    Incompatible   & 88.308\% &  0.492\% & .14732 & .99765 & .14732\\
+    Weak curvature & 60.706\% &  0.000\% & 1.00000 & 1.00000 & 1.00000\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Passing the KGB assumptions is not the same as obtaining a useful number.
+The TV diagnostic is nontrivial on 71.5\% of nominal predictive mass and
+reduces the expected query bound from $0.08526$ to $0.07996$.  It is never
+nontrivial in the small-$N$ or weak-curvature scenarios.  Boundary counts have
+no finite likelihood maximum-likelihood estimate; other failures are labeled
+``no valid radius pair.''  Every such component receives the TV diameter one,
+and the transport query bound remains available.  The exact predictive mass
+of each failure state is reported in
+Appendix~\ref{app:kgb-implementation}.  Thus the experiment operationalizes
+the checks of \citet{kasprzak2025laplace} without silently interpreting a
+failed diagnostic as a good approximation.
+
+% TODO_FINAL_RUN: replace the informative-prior provider checkpoint below.
+The provider audit is more demanding because it estimates the paired
+augmented--downstream discrepancy and pays for both approximation errors.  At
+$M=5000$, its mean synthesis bound is $0.06387$ versus reference query bias
+$0.00297$ in the nominal Gaussian benchmark, and $0.21309$ versus $0.01446$
+in nominal logistic regression.  The informative-prior logistic case reaches
+the same tolerance at $M=\textbf{TBD}$ because its analytic component bounds
+are smaller; nominal Gaussian reaches its tolerance only at the final
+checkpoint.  The remaining cases do not stop.  This conservatism is the cost
+of replacing the oracle external bias input by a computable paired audit; the
+experiment does not suggest setting an unknown target gap to zero in
+applications.
+
+\subsection{Distribution-level audits and dimensional scaling}
+
+We also repeat two Gaussian distribution-level audits on the first 128
+components of every run.  For the unit-amplitude RBF kernel with bandwidth
+$0.5$, all MMD terms are available in closed form for Gaussian mixtures
+\citep{gretton2012kernel}.  For TV, the certificate uses the analytic Gaussian
+density envelope in \cref{eq:gaussian-envelope-scalar}; only the realized TV
+distance used to assess it is integrated on a 2,049-point grid.
+
+% Source: scenario means in artifacts/results/gaussian_summary.json from the
+% repeated 128-component distribution audits.
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \caption{Repeated Gaussian distribution audits at $M=128$.  Each entry is
+  the mean actual distance / mean certificate over 1,000 runs.  MMD distances
+  are analytic; TV actuals are grid evaluations.  Every MMD certificate and
+  every grid-evaluated TV actual was covered.}
+  \label{tab:distribution-audits}
+  \begin{tabular}{lrr}
+    \toprule
+    Scenario & RBF MMD & TV (grid actual / analytic bound)\\
+    \midrule
+    Nominal      & .11674 / .65599 & .25884 / .55109\\
+    Small $N$    & .51739 / 1.05806 & .64700 / .93130\\
+    Incompatible & .88931 / 1.43111 & .91930 / 1.00000\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All 1,000 MMD audits and all 1,000 TV grid comparisons per Gaussian scenario
+were covered, again giving Wilson interval $[0.9962,1.0000]$ for each observed
+rate.  The MMD statement is a genuine bounded-kernel certificate under the
+declared bandwidth.  The TV column tests an analytic certificate against a
+numerical reference and therefore cannot establish failures smaller than the
+grid error.  Neither result upgrades the logistic grid distances to certified
+distributional guarantees.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=.78\linewidth]{figures/gaussian_tv_dimension_scaling.pdf}
+  \caption{Smallest $M$ for which the fixed-time 95\% Gaussian
+  finite-mixture TV envelope is at most $0.20$, with component variance
+  $v=1$ and isotropic random-mean variance $a^2I_d$.  The increase is a
+  sufficient-bound effect, not a minimax lower bound.  At $d=20$, the three
+  curves require 631, 376,529, and 21,794,209,257 components.}
+  \label{fig:tv-dimension}
+\end{figure}
+
+The dimension curve makes the scope of the TV extension concrete.  For
+$a^2/v=0.25$, the bound rises from 79 components at $d=1$ to 631 at $d=20$.
+At ratio one it rises from 89 to 376,529, and at ratio four it rises from 110
+to more than $2.17\times10^{10}$.  This is why the bounded-query and MMD
+interfaces are the practical defaults: demanding TV for narrow, randomly
+located components can make the sufficient envelope unusable long before
+component fitting itself is expensive.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.96\textwidth]{figures/coverage_wilson.pdf}
+  \caption{Empirical coverage of the external-bias and provider-audit query
+  certificates, with two-sided 95\% Wilson intervals.  Every observed rate is
+  1,000/1,000; the lower endpoint $0.9962$ is visible below one.  Provider
+  coverage evaluates its returned bound---at the stopping checkpoint when it
+  stops and otherwise at the 5,000-component budget cap---so it does not imply
+  that the provider rule certified the requested tolerance.  The excess
+  over the nominal 95\% line reflects conservative bounds, not evidence that
+  assumptions such as target congeniality have been tested.}
+  \label{fig:coverage}
+\end{figure*}
+
+\clearpage

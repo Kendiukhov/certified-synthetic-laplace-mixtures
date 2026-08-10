@@ -1,0 +1,81 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Synthetic data and multiple imputation.}
+Synthetic microdata grew from disclosure-limitation and multiple-imputation
+work \citep{rubin1993disclosure,raghunathan2003multiple,reiter2002satisfying,
+reiter2003partially,reiter2005releasing}; broader treatments include
+\citet{rubin1987multiple}, \citet{raghunathan2021synthetic}, and
+\citet{raab2018practical}.  Congeniality has long been recognized as a
+requirement rather than an automatic property
+\citep{meng1994uncongenial,xie2017dissecting}.  Recent work studies inferential
+bias and privacy-aware synthesis
+\citep{wilde2021foundations,ghalebikesabi2022mitigating,raisa2023noise,
+jalko2021privacy,vanbreugel2023errors}.  Our starting point is the posterior
+mixture and consistency theorem of \citet{raisa2025consistent}.  We add a
+finite-$M$ concentration layer, component approximation error, and an explicit
+finite-$N$ bias interface; we do not weaken that paper's assumptions or turn
+its asymptotic condition into a finite-sample diagnostic.
+
+Several papers already ask how many imputations or synthetic datasets to use.
+Classical rules target relative efficiency or replicability
+\citep{graham2007imputations,reiter2008selecting,vonhippel2020imputations}.
+\citet{jackson2022integrating} treats $M$ as a categorical-synthesis
+risk--utility tuning parameter, and \citet{basak2025comparison} jointly chooses
+sample and imputation counts for a model-specific normal-mean testing problem.
+Exact model-specific inference may also be available
+\citep{klein2019finite}.  Our rule instead stops on a simultaneous bound for a
+declared posterior error.  We therefore make no priority claim for adaptive
+imputation counts.
+
+\paragraph{Laplace approximation and validation.}
+Laplace methods are classical for posterior moments and central to modern
+latent Gaussian computation \citep{tierney1986accurate,rue2009inla}.
+The asymptotic Gaussian paradigm includes classical and misspecified
+Bernstein--von Mises theory
+\citep{vandervaart1998asymptotic,kleijn2012misspecification}.  Nonasymptotic
+analyses include the deterministic Bernstein--von Mises preprint of
+\citet{dehaene2019deterministic}, Bayesian inverse-problem results
+\citep{helin2022nonasymptotic,schillings2020convergence}, and recent improved
+high-dimensional bounds \citep{katsevich2025improved}.  These complement the
+computable total-variation, Wasserstein, and moment diagnostics of
+\citet{kasprzak2025laplace}.  Approximation validation more broadly includes
+Wasserstein and Stein diagnostics \citep{huggins2020validated,gorham2017kernels}.
+Our contribution is compositional: once a diagnostic is valid for every
+component, mixture convexity makes its observed average a pathwise part of the
+total certificate.  We neither re-prove nor automate the model-specific global
+optimization required by a general Laplace diagnostic.
+
+\paragraph{Posterior averaging.}
+Bagged posteriors likewise average posteriors over resampled datasets and have
+been studied for model selection, parameter inference, robustness, and
+reproducibility \citep{huggins2023modelselection,huggins2024parameter}.  The
+mixing law here is instead the provider's conditional synthesis law, and the
+target is the confidential-data posterior.  That target introduces a
+synthesis-bias term with no analogue in a bootstrap definition.
+
+\paragraph{Probability metrics and sequential validity.}
+Metric conversions must be stated rather than assumed
+\citep{gibbs2002metrics}.  Bounded-kernel MMD and kernel-mean estimation give a
+dimension-free root-$M$ route
+\citep{sriperumbudur2012empirical,gretton2012kernel,tolstikhin2017minimax}.
+Generic empirical Wasserstein rates, by contrast, depend on dimension and
+moments \citep{fournier2015rate,weed2019sharp,boissard2014mean}; this is why we
+do not advertise a distribution-free root-$M$ Wasserstein certificate.
+Our scalar boundary is a checkpointed application of
+\citet{hoeffding1963probability}.  More refined confidence-sequence and
+betting constructions are available
+\citep{howard2020chernoff,howard2021confidence,waudbysmith2024betting}; fixed
+width simulation stopping has a separate classical literature
+\citep{chow1965fixedwidth,glynn1992stopping,jones2006fixedwidth}.  The novelty
+here is the error-budget composition and abstaining synthetic-mixture
+protocol, not a new concentration inequality.
+
+\paragraph{Privacy.}
+If every audit input is a function only of one fixed differentially private
+release and independent randomness, releasing the audit is post-processing
+and incurs no additional differential-privacy loss
+\citep{dwork2006calibrating,dwork2014algorithmic}.  Re-accessing confidential
+data or rerunning a private mechanism invokes composition.  Statistical
+coverage, differential privacy, and empirical membership risk
+\citep{vanbreugel2023membership} are different guarantees.

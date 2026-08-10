@@ -1,0 +1,318 @@
+\section{Experimental details}
+\label{app:experimental-details}
+
+This appendix records the exact benchmark distributions, evaluation
+quantities, and numerical checks behind \cref{sec:experiments}.  Metrics are
+transcribed from the final JSON and CSV artifacts; the KGB failure breakdown
+is deterministically aggregated from the same exact predictive weights and
+component-state map used to produce their summary.  The run manifest records
+seeds, package versions, and SHA-256 hashes for the artifacts.
+
+\subsection{Gaussian benchmark}
+\label{app:gaussian-benchmark}
+
+Let the analyst's model be
+\[
+  \theta\sim\mathcal N(0,2^2),\qquad
+  z_i\mid\theta\sim\mathcal N(\theta,1).
+\]
+The observed sufficient statistics are $n_z=40$ and $\bar z=0.8$.  To draw a
+synthetic dataset, the provider samples $\widetilde\theta$ from the target
+posterior and then samples its mean
+\[
+  \bar X\mid\widetilde\theta
+  \sim\mathcal N(\widetilde\theta+s,1/N),
+\]
+where $s=0$ in the nominal and small-$N$ scenarios and $s=0.6$ in the
+incompatible scenario.  The downstream analyst always fits the unshifted
+model to $(N,\bar X)$.  Conjugacy gives the target posterior, every exact
+component, the Laplace component, and the infinite mixture analytically.  In
+particular, the exact and Laplace components coincide.  Sigmoid expectations
+under Normal laws are evaluated with 24-point Gauss--Hermite quadrature.
+
+For reference comparisons, synthetic $W_1$ and TV are calculated by the
+closed forms for two scalar Normal laws.  Representative finite-mixture and
+total distances use a 4,097-point density grid extending nine of the largest
+relevant standard deviations beyond the extreme means.  These grid values
+are descriptive and do not enter the bounded-query certificate.  The
+repeated RBF-MMD audit instead evaluates all Gaussian kernel expectations in
+closed form.  Its bandwidth, audit size, and time-uniform confidence inputs
+are fixed at $0.5$, 128, and $\alpha=0.05$.  The repeated TV audit uses the
+same prefixes and a 2,049-point grid only for the realized-distance
+comparison; its upper bound is analytic.
+
+Here are the closed forms used in those reference calculations.  For
+independent $U\sim\mathcal N(m_i,\Sigma_i)$ and
+$V\sim\mathcal N(m_j,\Sigma_j)$, completing the square for the
+unit-amplitude RBF kernel
+$k_\ell(u,v)=\exp\{-\lVert u-v\rVert^2/(2\ell^2)\}$ gives
+\[
+  K_{ij}:=\E[k_\ell(U,V)]
+  =\det\!\left(I+\frac{\Sigma_i+\Sigma_j}{\ell^2}\right)^{-1/2}
+  \exp\!\left[
+    -\frac{1}{2\ell^2}(m_i-m_j)^\top
+    \left(I+\frac{\Sigma_i+\Sigma_j}{\ell^2}\right)^{-1}
+    (m_i-m_j)
+  \right].
+  \tag{E1}
+\]
+Thus, for Gaussian mixtures $P=\sum_i w_iP_i$ and
+$Q=\sum_j v_jQ_j$, the exact calculation is
+\[
+  \MMD_{k_\ell}^2(P,Q)
+  =\sum_{i,i'}w_iw_{i'}K^{PP}_{ii'}
+   +\sum_{j,j'}v_jv_{j'}K^{QQ}_{jj'}
+   -2\sum_{i,j}w_iv_jK^{PQ}_{ij},
+  \tag{E2}
+\]
+where each $K$ is (E1) with the indicated pair of component parameters.  No
+sampling or density grid enters this MMD value.
+
+For scalar $P=\mathcal N(\mu_1,\sigma_1^2)$ and
+$Q=\mathcal N(\mu_2,\sigma_2^2)$, monotone quantile coupling gives
+$W_1(P,Q)=\E|d+sZ|$, where $Z\sim\mathcal N(0,1)$,
+$d=|\mu_1-\mu_2|$, and $s=|\sigma_1-\sigma_2|$.  Consequently,
+\[
+  W_1(P,Q)=
+  \begin{cases}
+    d, & s=0,\\[2pt]
+    s\sqrt{2/\pi}\exp\{-d^2/(2s^2)\}
+    +d\{2\Phi(d/s)-1\}, & s>0,
+  \end{cases}
+  \tag{E3}
+\]
+with $\Phi$ the standard Normal cdf.  To calculate TV, let $F_r$ be the cdf
+of $\mathcal N(\mu_r,v_r)$, $v_r=\sigma_r^2$.  If $v_1=v_2=v$, the single
+density crossing gives
+\[
+  \TV(P,Q)=2\Phi\!\left(\frac{|\mu_1-\mu_2|}{2\sqrt v}\right)-1.
+  \tag{E4}
+\]
+If $v_1\ne v_2$, the two density crossings $x_1<x_2$ are the real roots of
+\[
+  \left(\frac{1}{2v_2}-\frac{1}{2v_1}\right)x^2
+  +\left(\frac{\mu_1}{v_1}-\frac{\mu_2}{v_2}\right)x
+  +\frac{\mu_2^2}{2v_2}-\frac{\mu_1^2}{2v_1}
+  +\frac12\log\frac{v_2}{v_1}=0.
+  \tag{E5}
+\]
+Setting $(b_0,b_1,b_2,b_3)=(-\infty,x_1,x_2,\infty)$ then yields the exact
+finite sum
+\[
+  \TV(P,Q)=\frac12\sum_{k=0}^{2}
+  \left|
+    \{F_1(b_{k+1})-F_1(b_k)\}
+    -\{F_2(b_{k+1})-F_2(b_k)\}
+  \right|.
+  \tag{E6}
+\]
+Equations (E4)--(E6) integrate the absolute density difference over intervals
+on which its sign is constant; they are unrelated to the grid-evaluated TV of
+a finite mixture reported in \cref{tab:distribution-audits}.
+
+\subsection{Logistic benchmark and reference calculations}
+\label{app:logistic-benchmark}
+
+For a prior $\theta\sim\mathcal N(0,s_0^2)$ and a count $K$ in $n$ trials,
+the analyst's likelihood is
+\[
+  K\mid\theta\sim\operatorname{Binomial}
+  \bigl(n,\operatorname{sigmoid}(\theta)\bigr).
+\]
+The standard scenarios use observed count $20/30$ and $s_0=1$.  The
+informative-prior scenario retains the count and uses $s_0=0.5$; the
+weak-curvature scenario uses $3/6$ and $s_0=10$.  Conditional on the observed
+data, the provider's synthetic count follows
+\[
+  K_X\mid\theta\sim\operatorname{Binomial}
+  \bigl(N,\operatorname{sigmoid}(\theta+s)\bigr),
+\]
+with $s=0$ except for $s=1.6$ in the incompatible experiment.  Downstream
+fitting always sets $s=0$.  The provider-augmented posterior conditions on the
+observed count and the correctly shifted synthetic likelihood.
+
+Because $K_X\in\{0,\ldots,N\}$, we enumerate its exact posterior-predictive
+mass function.  For every possible count we compute the exact downstream and
+augmented sigmoid expectations by adaptive quadrature over
+$(-\infty,\infty)$, and the Laplace expectation by Gaussian quadrature.  The
+largest reported adaptive-quadrature error estimate over all targets and
+components is $3.29\times10^{-12}$ for a normalizing constant and
+$4.99\times10^{-12}$ for a sigmoid expectation; the implementation rejects a
+reference calculation above $10^{-9}$.  The largest predictive-mass error is
+$1.74\times10^{-14}$.
+
+% TODO_FINAL_RUN: replace the informative-prior grid-resolution delta below.
+Distributional reference curves use an 8,193-point grid.  Its interval
+extends at least ten prior standard deviations and ten inverse square roots of
+the smallest enumerated curvature beyond all enumerated modes.  Repeating the
+calculation on 4,097 points changes any reported grid metric by at most
+$1.09\times10^{-6}$ (nominal), \textbf{TBD} (informative prior),
+$3.87\times10^{-6}$ (small $N$), $4.08\times10^{-6}$ (incompatible), and
+$1.46\times10^{-4}$ (weak curvature).
+The largest exact-posterior grid-mass error is $3.56\times10^{-15}$ and the
+largest Laplace grid-mass error is $2.22\times10^{-16}$.  These are floating-
+point diagnostics, not interval-arithmetic proofs.
+
+% Source: artifacts/results/logistic_summary.json, reference_metrics.
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{Evaluation-only logistic distribution decomposition on the
+  representative first run.  Entries are synthetic / finite-mixture /
+  component / total distance.  The representative $M$ is the external rule's
+  selected count.  None of these grid values is used as a distributional
+  certificate.}
+  \label{tab:logistic-grid}
+  \begin{tabular}{lrrll}
+    \toprule
+    Scenario & $M$ & Grid points & $W_1$ decomposition & TV decomposition\\
+    \midrule
+    Nominal        &  512 & 8193 & .15782 / .01394 / .01370 / .13998 & .20304 / .01684 / .01014 / .18268\\
+    % TODO_FINAL_RUN: replace representative informative-prior grid values.
+    Informative prior & \textbf{TBD} & 8193 & \textbf{TBD} & \textbf{TBD}\\
+    Small $N$      & 1024 & 8193 & .50300 / .02041 / .02568 / .48301 & .44112 / .01097 / .01350 / .43107\\
+    Incompatible   & 5000 & 8193 & 1.23581 / .00548 / .05209 / 1.18808 & .82052 / .00534 / .02945 / .80418\\
+    Weak curvature & 5000 & 8193 & 1.53802 / .05661 / .67525 / .91299 & .31655 / .00694 / .06895 / .25939\\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+The four positive pieces in \cref{tab:logistic-grid} are distances, not an
+additive identity: the first three upper-bound the fourth by the triangle
+inequality.  Cancellation makes the total smaller than their sum.  This is
+also why selecting $M$ from an observed estimate of total error would not
+provide the componentwise certificate developed here.
+
+\subsection{KGB specialization and failure accounting}
+\label{app:kgb-implementation}
+
+We specialize the MAP-centered finite-sample TV result of
+\citet[Theorem~17]{kasprzak2025laplace} to the scalar binomial-logistic
+likelihood and Normal prior.  Global logistic derivative bounds, prior terms,
+likelihood curvature, and the one-dimensional separation condition are
+evaluated analytically.  Candidate local radii are chosen from the fixed set
+\[
+ \{.01,.02,.03,.05,.075,.1,.15,.2,.3,.4,.5,.75,1,1.5,2,3,4,6,8\}
+\]
+for each of the theorem's two radius parameters.  Every candidate pair is
+checked against all six assumptions before the smallest valid deterministic
+bound is selected.  A runtime consistency check requires the KGB MAP and
+Laplace variance to agree with the independently computed experiment values
+to relative scale $10^{-9}$.
+
+The diagnostic fails closed.  Counts $K_X=0$ and $K_X=N$ are recorded as
+``all failures: no finite MLE'' and ``all successes: no finite MLE.''  If no
+candidate verifies every assumption, the state is ``no valid radius pair.''
+In all three cases the returned TV bound is one.  A theorem bound that is
+valid but at least one after capping is also recorded as applied but
+nontrivial=false.
+
+% Source: exact predictive weights and component states underlying
+% artifacts/results/logistic_summary.json. Rounded percentages may not sum
+% exactly because the omitted failure states have zero mass in these runs.
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Exact posterior-predictive mass of KGB outcomes (percent).
+  ``Useful'' means a TV bound below one.  The three failure columns are
+  mutually exclusive; applied and failed mass sum to 100\%.}
+  \label{tab:kgb-failures}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Scenario & Applied & Useful & No valid pair & All fail & All succeed\\
+    \midrule
+    Nominal        & 99.985 & 71.529 & .0135 & $<10^{-8}$ & .0017\\
+    Informative prior & 99.999 & 59.310 & .0012 & $<10^{-8}$ & .0001\\
+    Small $N$      & 78.906 &  0.000 & .0000 & 2.0825 & 19.0112\\
+    Incompatible   & 88.308 &  0.492 & 8.8411 & $<10^{-12}$ & 2.8513\\
+    Weak curvature & 60.706 &  0.000 & 27.2450 & 6.0244 & 6.0244\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+These checks use double-precision analytic expressions and a finite declared
+grid.  They avoid treating an optimizer candidate as a global certificate,
+but they are not a formal floating-point or interval-arithmetic verification.
+
+\subsection{Adaptive, fixed-budget, oracle, and provider rules}
+\label{app:comparison-rules}
+
+At checkpoint $m_j$, the external rule adds the exact controlled-benchmark
+query-bias input, the simultaneous Hoeffding radius for a $[0,1]$ mean, and
+the observed average component query bound.  It stops at the first sum below
+$\eta$.  If no sum passes, it reports the final sum and an explicit
+non-certification at $M=5000$.  The fixed-budget comparator simply averages
+all 5,000 Laplace expectations.  The oracle comparator inspects the unknown
+absolute target error and selects its first crossing.  It has no coverage
+claim and may exploit cancellation among synthesis, finite-mixture, and
+component errors.
+
+For the provider rule, half of $\alpha$ is allocated to the paired bias audit
+and half to the final finite-mixture mean.  Since the difference of two
+$[0,1]$ expectations lies in $[-1,1]$, its Hoeffding radius is twice as wide
+as the radius for a single query expectation.  The bias bound also includes
+the augmented and downstream component diagnostics; the final certificate
+then includes the downstream diagnostic required for the reported mixture.
+This repeated appearance is valid and can be conservative, as anticipated by
+the sample-path decomposition.  All experiments use target-gap budget zero
+because the two target posteriors are identical by benchmark construction.
+
+% Source: means over artifacts/results/{gaussian,logistic}_trials.csv.
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \caption{Provider-audit conservatism at the final selected provider
+  checkpoint.  Bias is the external reference query bias; audit is the mean
+  provider synthesis-bias bound; final is the mean complete provider
+  certificate.}
+  \label{tab:provider-audit}
+  \begin{tabular}{llrrrrr}
+    \toprule
+    Model & Scenario & $M$ & Bias & Audit & Final & Stop\\
+    \midrule
+    Gaussian & Nominal        & 5000 & .00297 & .06387 & .09432 & 100\%\\
+    Gaussian & Small $N$      & 5000 & .03136 & .09226 & .12271 &   0\%\\
+    Gaussian & Incompatible   & 5000 & .11155 & .17246 & .20291 &   0\%\\
+    Logistic & Nominal        & 5000 & .01446 & .21309 & .32351 &   0\%\\
+    % TODO_FINAL_RUN: replace trial-dependent informative-prior provider means.
+    Logistic & Informative prior & \textbf{TBD} & .03171 & \textbf{TBD} & \textbf{TBD} & \textbf{TBD}\\
+    Logistic & Small $N$      & 5000 & .07911 & .26407 & .33797 &   0\%\\
+    Logistic & Incompatible   & 5000 & .20505 & .54008 & .71785 &   0\%\\
+    Logistic & Weak curvature & 5000 & .00000 & 1.00000 & 2.03045 &   0\%\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The complete provider certificate in the last row exceeds one because the
+implementation displays the uncapped sum of individually valid terms; the
+deterministic unit-range cap could replace it without affecting the
+non-certification decision.
+
+\subsection{Randomness and uncertainty reporting}
+
+The Gaussian and logistic master seeds are 20260810 and 20260811,
+respectively.  Independent deterministic substreams are assigned to every
+scenario and repetition.  For a coverage count $x$ out of $n=1000$, we report
+the two-sided 95\% Wilson score interval \citep{wilson1927probable}.  Writing
+$\widehat p=x/n$ and $z=\Phi^{-1}(0.975)$, its endpoints are
+\[
+  \frac{\widehat p+z^2/(2n)}{1+z^2/n}
+  \ \mathbin{\pm}\
+  \frac{z}{1+z^2/n}
+  \sqrt{\frac{\widehat p(1-\widehat p)}{n}+\frac{z^2}{4n^2}}.
+  \tag{E7}
+\]
+For $x=n=1000$, (E7) gives $[0.9962,1.0000]$ after rounding.  The interval is used only
+to quantify Monte Carlo uncertainty in the observed coverage rate; it is not
+part of the certificate and does not account for unmodeled violations of
+conditional iid synthesis, target congeniality, or numerical assumptions.
+
+The environment recorded in the run manifest is Python 3.12.9, NumPy 1.26.4,
+SciPy 1.16.3, pandas 2.3.3, and Matplotlib 3.10.8.  Distribution-reference
+metrics are generated only after the query trials; they do not affect the
+stopping path.  Raw per-trial results and the representative checkpoint
+trajectories are retained so that every mean, interval, and figure can be
+recomputed rather than read from formatted tables.

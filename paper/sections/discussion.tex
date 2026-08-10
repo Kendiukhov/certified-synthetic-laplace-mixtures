@@ -1,0 +1,71 @@
+\section{Discussion and limitations}
+\label{sec:discussion}
+
+The certificate is most useful as a decision aid, not merely as an upper
+bound.  A large finite-mixture term recommends increasing $M$.  A large
+synthesis term recommends changing $N$, the synthesis mechanism, or the
+provider--analyst model bridge.  A large component term recommends a better
+posterior approximation or a more informative model.  Returning \emph{not
+certified} at the budget cap is an intended scientific result.
+
+Several boundaries are non-negotiable.  First, a finite synthesis-bias number
+is assumed or provider-audited; it is not identified by synthetic releases.
+The paired audit additionally needs a coherent provider joint model and a
+bound on provider--analyst target mismatch.  Second, all probability
+statements are conditional on the fixed released state and require synthetic
+datasets that are independent and identically distributed from one fixed
+conditional generator.  Approximate or dependent generation needs another
+error term.
+
+Third, metric choice changes the claim.  A bounded query controls only that
+predeclared posterior functional.  Bounded-kernel MMD controls its registered
+RKHS and is not a credible-set or total-variation guarantee.  Kernel
+bandwidth, query, tolerance, checkpoints, maximum budget, and alpha allocation
+must be fixed before inspecting the adaptive path, or covered by a further
+finite-family union bound.  The stronger total-variation result needs a
+population density envelope, which is analytic only in our Gaussian example.
+
+Fourth, a Laplace bound is only as rigorous as its constants.  The diagnostics
+of \citet{kasprzak2025laplace} require uniqueness, local derivative and
+curvature control, prior bounds, and global separation.  Numerical search can
+underestimate a supremum.  A failed total-variation diagnostic must use the
+diameter one or abstain; there is no universal Wasserstein fallback on an
+unbounded parameter space.  Components cannot be discarded after seeing a
+bad diagnostic without redefining the mixing law.
+
+Our scalar logistic implementation checks one concrete instance of those
+requirements with analytic derivative, prior, and separation constants over a
+finite predeclared radius grid.  It returns the TV diameter for boundary counts
+with no finite likelihood MLE and whenever no radius pair verifies all
+assumptions.  This specialization is evidence that the generic interface is
+executable, not a claim that arbitrary multivariate models can be certified by
+calling an optimizer.
+
+Fifth, the experiments isolate the theorem rather than demonstrate a
+production synthesis system.  The non-Gaussian model is one-dimensional, its
+reference integrals are high-accuracy numerical calculations rather than
+interval proofs, and the valid transport diagnostic is visibly conservative.
+The 1,000-run Wilson intervals support the advertised conditional coverage;
+the consistently excessive coverage and large certificate-to-error ratios
+demonstrate conservatism rather than calibration.  The Gaussian dimension
+curve is a sufficient
+envelope scaling under fixed, isotropic covariance ratios; it is not a minimax
+lower bound.
+
+Finally, the construction is coordinate sensitive except in total variation:
+the Laplace approximation, derivative constants, Wasserstein metric, and RBF
+kernel all depend on parameterization.  If the reported Gaussian mixture is
+later sampled rather than evaluated analytically, that sampling introduces a
+fourth error term.
+
+\section{Conclusion}
+
+A finite mixture of Laplace posteriors built from synthetic datasets can be
+certified, but only after separating what more datasets can repair from what
+they cannot.  The decomposition exposes synthesis bias, finite-mixture error,
+and component approximation error; simultaneous concentration then turns the
+middle term into an adaptive stopping rule.  The result is deliberately
+conditional and abstaining.  That restraint is the point: a useful procedure
+must say when its current certificate passes, when it does not, and---if the
+audited synthesis and component floor already exceeds the tolerance---when
+increasing $M$ alone cannot make that certificate pass.

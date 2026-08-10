@@ -1,0 +1,591 @@
+\section{Proofs and auxiliary results}
+\label{app:proofs}
+
+All probabilities and expectations below are conditional on the fixed release
+\(Z=z\).  Thus the only randomness is in the conditionally iid synthetic data
+sets \(X_1,X_2,\ldots\).  The provider tower identity does not equate the
+analyst and provider targets: every provider-assisted proof retains the gap
+\(g_z\), or its audited query-specific analogue.  Exact target congeniality is
+only the special assumption that this gap is zero.
+
+\subsection{Deterministic mixture inequalities}
+
+\begin{lemma}[Mixture contraction]
+\label{lem:mixture-contraction}
+Let \(x\mapsto P_x\) and \(x\mapsto Q_x\) be probability kernels and let
+\(\nu\) be a probability measure on their common index space.  Then
+\[
+  \operatorname{TV}\!\left(\int P_x\,\nu(dx),
+  \int Q_x\,\nu(dx)\right)
+  \le \int\operatorname{TV}(P_x,Q_x)\,\nu(dx).
+  \tag{A1}
+\]
+The same statement holds for every integral probability metric, including
+\(d_k\) when \(k\) is bounded.
+\end{lemma}
+
+\begin{proof}
+For every measurable set \(B\),
+\[
+\begin{split}
+  \left|\int[P_x(B)-Q_x(B)]\,\nu(dx)\right|
+  &\le \int |P_x(B)-Q_x(B)|\,\nu(dx)\\
+  &\le \int\operatorname{TV}(P_x,Q_x)\,\nu(dx).
+\end{split}
+\]
+Taking the supremum over \(B\) proves (A1).  If
+\(d_{\mathcal F}(P,Q)=\sup_{f\in\mathcal F}|\mathbb E_Pf-\mathbb E_Qf|\),
+the same interchange of a supremum and an integral proves the claim for
+\(d_{\mathcal F}\).  In particular, for MMD write
+\(\mu_k(P)=\int k(q,\cdot)P(dq)\).  Linearity of the Bochner integral and the
+triangle inequality give
+\[
+  \left\|\int[\mu_k(P_x)-\mu_k(Q_x)]\,\nu(dx)\right\|_{\mathcal H_k}
+  \le \int d_k(P_x,Q_x)\,\nu(dx).
+\]
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sample-path}]
+The triangle inequality gives
+\[
+\begin{split}
+  \operatorname{TV}(\Pi_z^A,\widehat G_{N,M})
+  \le{}&\operatorname{TV}(\Pi_z^A,\overline\Pi_N)
+  +\operatorname{TV}(\overline\Pi_N,\widehat\Pi_{N,M})\\
+  &+\operatorname{TV}(\widehat\Pi_{N,M},\widehat G_{N,M}).
+\end{split}
+\]
+Apply Lemma~\ref{lem:mixture-contraction} to the last term with
+\(\nu=M^{-1}\sum_{i=1}^M\delta_{X_i}\), and then use
+\eqref{eq:component-tv}.  This yields exactly
+\eqref{eq:sample-path-decomposition}.  The proof for any integral probability
+metric is identical after replacing the componentwise TV bound by a bound in
+that metric.
+\end{proof}
+
+The following bridge isolates the assumption needed to certify
+synthetic-data bias.
+
+\begin{lemma}[Provider-to-analyst bridge]
+\label{lem:bias-bridge}
+Under \eqref{eq:tower-identity}--\eqref{eq:bias-witness},
+\[
+  \beta_N(z)
+  \le \overline g_z+\mathbb E[b_N(X)].
+  \tag{A2}
+\]
+\end{lemma}
+
+\begin{proof}
+By the triangle inequality, the tower identity, and
+Lemma~\ref{lem:mixture-contraction},
+\[
+\begin{split}
+  \beta_N(z)
+  &\le \operatorname{TV}(\Pi_z^A,\Pi_z^S)
+  +\operatorname{TV}(\Pi_z^S,\overline\Pi_N)\\
+  &=g_z+
+  \operatorname{TV}\!\left(
+  \int\Pi_{z,x}^S S_N(dx\mid z),
+  \int\Pi_x^A S_N(dx\mid z)\right)\\
+  &\le \overline g_z+
+  \int b_N(x)S_N(dx\mid z).
+\end{split}
+\]
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:bias-impossibility}]
+Take \(\mathcal Q=\mathbb R\), let the synthesizer always release a fixed data
+set \(x_0\), and set \(\Pi_{x_0}^A=\delta_0\).  Thus
+\(\overline\Pi_N=\delta_0\).  Keep this synthesizer, the downstream procedure,
+all diagnostics, and any algorithmic randomness identical in two worlds.  The
+entire transcript \(T\) then has the same law \(\mathcal L\) in both worlds.
+In world zero set \(\Pi_z^A=\delta_0\), so \(\beta_N(z)=0\).  In world one set
+\(\Pi_z^A=\delta_1\), so
+\(\beta_N(z)=\operatorname{TV}(\delta_1,\delta_0)=1\).
+
+Validity in world one requires
+\(\mathcal L\{1\le U(T)\}\ge1-\alpha\).  Since \(U(T)\in[0,1]\), this event
+is exactly \(\{U(T)=1\}\).  The transcript law is common to both worlds, so
+the same probability statement holds in world zero, even though its bias is
+zero.  No property of the sample size or stopping rule can distinguish the
+worlds; only information excluded from the transcript-only premise can do so.
+\end{proof}
+
+\subsection{Validity of the computable bias witnesses}
+
+For nonsingular \(d\)-variate Gaussians \(G_0=\mathcal N(\mu_0,\Sigma_0)\)
+and \(G_1=\mathcal N(\mu_1,\Sigma_1)\), the divergence used in the paired
+witness is
+\[
+\begin{split}
+  \operatorname{KL}(G_0\Vert G_1)
+  =\frac12\bigg[&\operatorname{tr}(\Sigma_1^{-1}\Sigma_0)
+  +(\mu_1-\mu_0)^\top\Sigma_1^{-1}(\mu_1-\mu_0)-d\\
+  &+\log\frac{\det\Sigma_1}{\det\Sigma_0}\bigg].
+\end{split}
+\tag{A3}
+\]
+Pinsker's inequality in either direction gives
+\[
+  \operatorname{TV}(G_0,G_1)
+  \le \min\!\left\{1,
+  \sqrt{\tfrac12\min[\operatorname{KL}(G_0\Vert G_1),
+  \operatorname{KL}(G_1\Vert G_0)]}\right\}.
+  \tag{A4}
+\]
+Consequently, three applications of the triangle inequality give
+\[
+\begin{split}
+  \operatorname{TV}(\Pi_{z,x}^S,\Pi_x^A)
+  \le{}&\operatorname{TV}(\Pi_{z,x}^S,G_{z,x}^+)
+  +\operatorname{TV}(G_{z,x}^+,G_x)
+  +\operatorname{TV}(G_x,\Pi_x^A)\\
+  \le{}&e^+(z,x)+h_x+e(x).
+\end{split}
+\tag{A5}
+\]
+Thus \(b_N^{\mathrm{pair}}\) is a valid instance of
+\eqref{eq:bias-witness}.
+
+We next prove the localized-tilt witness.  The elementary bound below is also
+useful independently.
+
+\begin{lemma}[Bounded tilt]
+\label{lem:bounded-tilt}
+Let \(P\) be a probability measure, let \(W\) be measurable with
+\(0<a\le W\le c<\infty\) \(P\)-almost surely, and define
+\(P^W(dq)=W(q)P(dq)/\mathbb E_P W\).  Then
+\[
+  \operatorname{TV}(P,P^W)
+  \le \frac{\sqrt c-\sqrt a}{\sqrt c+\sqrt a}.
+  \tag{A6}
+\]
+\end{lemma}
+
+\begin{proof}
+Put \(\mu=\mathbb E_P W\in[a,c]\).  The density formula for total variation
+gives
+\[
+  \operatorname{TV}(P,P^W)=\frac{\mathbb E_P|W-\mu|}{2\mu}.
+  \tag{A7}
+\]
+If \(a=c\), \(W\) is constant almost surely and the claim is immediate.
+Assume henceforth that \(a<c\).
+Convexity of \(w\mapsto|w-\mu|\) places its graph below the chord joining its
+values at \(a\) and \(c\).  Taking expectations of that chord yields
+\[
+  \mathbb E_P|W-\mu|
+  \le \frac{2(c-\mu)(\mu-a)}{c-a}.
+  \tag{A8}
+\]
+For \(a<c\), the right-hand side of (A7)--(A8) is at most
+\[
+  \max_{\mu\in[a,c]}
+  \frac{(c-\mu)(\mu-a)}{\mu(c-a)}
+  =\frac{c+a-2\sqrt{ac}}{c-a}
+  =\frac{\sqrt c-\sqrt a}{\sqrt c+\sqrt a};
+\]
+the maximum occurs at \(\mu=\sqrt{ac}\).
+\end{proof}
+
+\begin{lemma}[Localized tilt]
+\label{lem:localized-tilt}
+Under the stated tilt conditions, \(b_N^{\mathrm{tilt}}(x)\) satisfies
+\eqref{eq:bias-witness}.
+\end{lemma}
+
+\begin{proof}
+Fix \(x\), abbreviate \(P=\Pi_x^A\), \(Q=\Pi_{z,x}^S\), and let
+\(A=A_x(R)\).  Since \(G_x=\mathcal N(\widehat q_x,H_x^{-1})\),
+\[
+  P(A^c)\le G_x(A^c)+\operatorname{TV}(P,G_x)
+  \le \Pr(\chi_d^2>R^2)+e(x)\le\tau_x.
+  \tag{A9}
+\]
+The normalizing constant of the tilt obeys
+\[
+  \int w_z\,dP\ge\int_Aw_z\,dP
+  \ge a_xP(A)\ge a_x(1-\tau_x).
+\]
+Therefore
+\[
+  Q(A^c)
+  \le \min\!\left\{1,
+  \frac{W_z\tau_x}{a_x(1-\tau_x)}\right\}.
+  \tag{A10}
+\]
+Conditioning both measures on \(A\), the law \(Q(\cdot\mid A)\) is the
+\(w_z\)-tilt of \(P(\cdot\mid A)\).  Lemma~\ref{lem:bounded-tilt} and the
+bounds \(a_x\le w_z\le c_x\) on \(A\) imply
+\[
+  \operatorname{TV}\{P(\cdot\mid A),Q(\cdot\mid A)\}
+  \le \frac{\sqrt{c_x}-\sqrt{a_x}}
+  {\sqrt{c_x}+\sqrt{a_x}}.
+  \tag{A11}
+\]
+Finally,
+\[
+\begin{split}
+  \operatorname{TV}(P,Q)
+  \le{}&\operatorname{TV}\{P,P(\cdot\mid A)\}
+  +\operatorname{TV}\{P(\cdot\mid A),Q(\cdot\mid A)\}\\
+  &+\operatorname{TV}\{Q(\cdot\mid A),Q\}\\
+  ={}&P(A^c)+
+  \operatorname{TV}\{P(\cdot\mid A),Q(\cdot\mid A)\}+Q(A^c).
+\end{split}
+\tag{A12}
+\]
+Substitution of (A9)--(A11), followed by the trivial cap at one, is exactly
+\eqref{eq:tilt-witness}.  The fallback value one is valid because total
+variation between probability measures is at most one.
+\end{proof}
+
+\subsection{Concentration at all checkpoints}
+
+We record a bounded-difference inequality and include the short proof to fix
+the constants.
+
+\begin{lemma}[Bounded differences]
+\label{lem:bounded-differences}
+Let \(Y_1,\ldots,Y_m\) be independent, and let \(H\) be a measurable
+real function of them.  If replacing only coordinate \(i\) changes \(H\) by
+at most \(c_i\), then, for every \(t>0\),
+\[
+  \Pr\{H-\mathbb EH\ge t\}
+  \le \exp\!\left(-\frac{2t^2}{\sum_{i=1}^m c_i^2}\right).
+  \tag{A13}
+\]
+The same inequality holds for \(\mathbb EH-H\).
+\end{lemma}
+
+\begin{proof}
+Expose the coordinates in order and let \(D_i\) be the \(i\)th difference of
+the resulting Doob martingale.  Conditional on the first \(i-1\) coordinates,
+\(D_i\) has mean zero and lies in an interval of length at most \(c_i\).
+Hoeffding's lemma therefore gives
+\(\mathbb E[\exp(\lambda D_i)\mid Y_1,\ldots,Y_{i-1}]
+\le\exp(\lambda^2c_i^2/8)\).  Iteration and Markov's inequality yield
+\[
+  \Pr\{H-\mathbb EH\ge t\}
+  \le \exp\!\left(-\lambda t+
+  \frac{\lambda^2}{8}\sum_i c_i^2\right).
+\]
+Optimizing at \(\lambda=4t/\sum_i c_i^2\) proves (A13).  Apply the same
+argument to \(-H\) for the lower tail.  This is the bounded-difference form of
+Hoeffding concentration \citep{hoeffding1963probability}.
+\end{proof}
+
+For any probability measures \(P,Q\), kernel boundedness and the reproducing
+property imply
+\[
+  d_k(P,Q)\le 2\sqrt K\,\operatorname{TV}(P,Q).
+  \tag{A14}
+\]
+Indeed, MMD is the supremum of \(|\mathbb E_Pf-\mathbb E_Qf|\) over
+\(\|f\|_{\mathcal H_k}\le1\), and every such \(f\) satisfies
+\(|f(q)|\le\sqrt{k(q,q)}\le\sqrt K\).  The dual characterization of total
+variation then gives (A14).
+
+If \(K=0\), every kernel embedding is zero and the MMD claims are immediate.
+We therefore take \(K>0\) below.
+
+Define the exact-posterior kernel embedding
+\[
+  \xi_x:=\int k(q,\cdot)\Pi_x^A(dq),
+  \qquad \xi:=\mathbb E\xi_X.
+\]
+Then \(\|\xi_x\|_{\mathcal H_k}\le\sqrt K\) and
+\[
+  d_k(\overline\Pi_N,\widehat\Pi_{N,m})
+  =\left\|\frac1m\sum_{i=1}^m\xi_{X_i}-\xi\right\|_{\mathcal H_k}.
+  \tag{A15}
+\]
+Independence and centering give
+\[
+\begin{split}
+  \mathbb E\left\|\frac1m\sum_{i=1}^m(\xi_{X_i}-\xi)\right\|^2
+  &=\frac1m\mathbb E\|\xi_X-\xi\|^2\\
+  &\le\frac1m\mathbb E\|\xi_X\|^2\le\frac Km.
+\end{split}
+\tag{A16}
+\]
+Hence the expectation of (A15) is at most \(\sqrt{K/m}\).  Replacing one
+sample changes (A15) by at most \(2\sqrt K/m\).  Lemma
+\ref{lem:bounded-differences} consequently gives
+\[
+  \Pr\!\left\{
+  d_k(\overline\Pi_N,\widehat\Pi_{N,m})>
+  \sqrt{\frac Km}+t\right\}
+  \le \exp\!\left(-\frac{mt^2}{2K}\right).
+  \tag{A17}
+\]
+
+For \(b_N(X)\in[0,1]\), the same lemma applied to its empirical mean gives
+\[
+  \Pr\!\left\{\mathbb E b_N(X)>
+  \overline b_m+r\right\}\le e^{-2mr^2}.
+  \tag{A18}
+\]
+At checkpoint \(m_j\), use
+\[
+  r=r_b(j),
+  \qquad
+  t=\sqrt{\frac{2K\log(1/(\alpha_M\omega_j))}{m_j}}
+\]
+in (A18) and (A17), respectively.  The two failure probabilities are
+\(\alpha_b\omega_j\) and \(\alpha_M\omega_j\).  A union bound over \(j\ge0\),
+using \(\sum_j\omega_j=1\), shows that with probability at least
+\(1-\alpha_b-\alpha_M\), simultaneously at every checkpoint,
+\[
+  \mathbb E b_N(X)\le u_b(j),
+  \qquad
+  d_k(\overline\Pi_N,\widehat\Pi_{N,m_j})\le c_k(j).
+  \tag{A19}
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:anytime-mmd}]
+On the event (A19), Lemma~\ref{lem:bias-bridge}, (A14), the triangle
+inequality, and mixture contraction give
+\[
+\begin{split}
+  d_k(\Pi_z^A,\widehat G_{N,m_j})
+  \le{}&d_k(\Pi_z^A,\overline\Pi_N)
+  +d_k(\overline\Pi_N,\widehat\Pi_{N,m_j})
+  +d_k(\widehat\Pi_{N,m_j},\widehat G_{N,m_j})\\
+  \le{}&2\sqrt K[\overline g_z+u_b(j)]
+  +c_k(j)+\frac1{m_j}\sum_{i=1}^{m_j}
+  2\sqrt K\,e(X_i).
+\end{split}
+\tag{A20}
+\]
+This is the uncapped expression in \(U_k(j)\).  The universal bound
+\(d_k(P,Q)\le2\sqrt K\) justifies the cap.  No random deviation is attached
+to the final average in (A20), because every inequality
+\(\operatorname{TV}(\Pi_{X_i}^A,G_{X_i})\le e(X_i)\) holds on the realized
+sample path.
+
+If the external budget \eqref{eq:external-bias} is used, replace the first
+bracket in (A20) by \(\overline\beta_N(z)\), omit (A18), and take
+\(\alpha_M=\alpha\).  Finally, the event (A19) holds for every deterministic
+checkpoint at once.  On that same event it therefore holds at any
+checkpoint-valued stopping time, which proves the optional-stopping claim.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:anytime-query}]
+Let \(Y_i=\mathbb E_{\Pi_{X_i}^A}f\).  The variables are iid,
+\(Y_i\in[L_f,U_f]\), and
+\(\mathbb EY_i=\mathbb E_{\overline\Pi_N}f\).  Replacing one observation
+changes \(m^{-1}\sum_iY_i\) by at most \(R_f/m\).  Applying
+Lemma~\ref{lem:bounded-differences} to both tails gives
+\[
+  \Pr\!\left\{
+  \left|\frac1m\sum_{i=1}^mY_i-
+  \mathbb E_{\overline\Pi_N}f\right|>t\right\}
+  \le2\exp\!\left(-\frac{2mt^2}{R_f^2}\right).
+  \tag{A21}
+\]
+At \(m=m_j\), setting \(t=c_f(j)\) makes the right-hand side
+\(\alpha_f\omega_j\).  A union bound over checkpoints and (A18) therefore
+produces a simultaneous event of probability at least
+\(1-\alpha_f-\alpha_b\).  On this event, total-variation duality gives
+\[
+\begin{split}
+  \left|\mathbb E_{\Pi_z^A}f-
+  \frac1{m_j}\sum_{i=1}^{m_j}\mathbb E_{G_{X_i}}f\right|
+  \le{}&R_f\,\beta_N(z)+c_f(j)\\
+  &+\frac1{m_j}\sum_{i=1}^{m_j}\ell_f(X_i)\\
+  \le{}&R_f[\overline g_z+u_b(j)]
+  +\overline\ell_{f,m_j}+c_f(j).
+\end{split}
+\]
+Under the direct external query budget, the same display uses
+\(\overline\beta_{N,f}(z)\), and only the query-concentration event is needed.
+The TV budget \eqref{eq:external-bias} implies the valid special choice
+\(\overline\beta_{N,f}(z)=R_f\overline\beta_N(z)\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:provider-query}]
+For the query-specific provider bridge, the tower identity and (M25a) give
+\[
+\begin{split}
+  |\mathbb E_{\Pi_z^A}f-\mathbb E_{\overline\Pi_N}f|
+  &\le|\mathbb E_{\Pi_z^A}f-\mathbb E_{\Pi_z^S}f|\\
+  &\quad+|\mathbb E\delta_f(X)|\\
+  &\le\overline\gamma_{z,f}+|\mathbb E\delta_f(X)|.
+\end{split}
+\tag{A22}
+\]
+Let \(\overline\delta_{f,m}=m^{-1}\sum_{i=1}^m\delta_f(X_i)\).  Since
+\(\delta_f(X)\in[-R_f,R_f]\), the two-sided version of
+Lemma~\ref{lem:bounded-differences} gives, at checkpoint \(m_j\),
+\[
+  \Pr\{|\mathbb E\delta_f(X)-\overline\delta_{f,m_j}|>c_\Delta(j)\}
+  \le\alpha_b\omega_j.
+  \tag{A23}
+\]
+The two component diagnostics give, pathwise,
+\[
+  |\delta_f(X_i)-d_f(X_i)|\le a_f(X_i),
+\]
+and hence
+\[
+  |\overline\delta_{f,m_j}|
+  \le|\overline d_{f,m_j}|+\overline a_{f,m_j}.
+\]
+Equations (A22)--(A23) therefore prove the stated bound
+\(B_f^{\mathrm{pair}}(j)\), simultaneously over checkpoints.  Combining that
+event with (A21) and the downstream pathwise component bounds proves (M25c)
+with failure probability at most \(\alpha_b+\alpha_f\).  The caps follow from
+the deterministic query range.  Finally, total-variation duality gives
+\(\gamma_{z,f}\le R_fg_z\), so the analyst--provider target gap remains
+explicit even in this query-only audit.
+\end{proof}
+
+\begin{lemma}[Strong-log-concavity query diagnostic]
+\label{lem:transport-query}
+Let \(P(d\theta)\propto e^{-V(\theta)}d\theta\), with
+\(V\in C^3(\mathbb R)\).  Assume \(V''\ge\rho>0\) and
+\(\sup_\theta|V'''(\theta)|\le L_3\).  Let \(\widehat\theta\) be the mode,
+set \(H=V''(\widehat\theta)\), and define
+\(Q=\mathcal N(\widehat\theta,H^{-1})\).  Then
+\[
+  W_1(P,Q)\le W_2(P,Q)\le\frac{\sqrt3L_3}{2\rho H}.
+  \tag{A24}
+\]
+Consequently, the sigmoid query has error at most
+\(\min\{1,\sqrt3L_3/(8\rho H)\}\).
+\end{lemma}
+
+\begin{proof}
+Strong log-concavity gives the log-Sobolev and transportation inequalities
+\[
+  \operatorname{KL}(Q\Vert P)\le\frac1{2\rho}I(Q\Vert P),
+  \qquad
+  W_2(P,Q)^2\le\frac2\rho\operatorname{KL}(Q\Vert P)
+  \tag{A25}
+\]
+\citep[see also Propositions~32 and~35 of][]{kasprzak2025laplace,
+otto2000generalization}.  Here \(I\) is relative Fisher information.
+Because \(V'(\widehat\theta)=0\), Taylor's theorem gives
+\[
+  |V'(\theta)-H(\theta-\widehat\theta)|
+  \le\frac{L_3}{2}|\theta-\widehat\theta|^2.
+\]
+The left-hand side is the absolute score of \(dQ/dP\).  Since a centered
+Gaussian with variance \(H^{-1}\) has fourth moment \(3H^{-2}\),
+\[
+  I(Q\Vert P)
+  \le\frac{L_3^2}{4}\mathbb E_Q
+  |\theta-\widehat\theta|^4
+  =\frac{3L_3^2}{4H^2}.
+\]
+Substitution in (A25) proves the \(W_2\) bound, and \(W_1\le W_2\).  The
+sigmoid is \(1/4\)-Lipschitz and takes values in \([0,1]\), so
+Kantorovich--Rubinstein duality and the trivial range bound prove the final
+claim.  This argument is independent of the KGB diagnostics.
+\end{proof}
+
+\subsection{The total-variation route}
+
+Let \(\overline g\) and \(\widehat g_m\) be the densities
+\[
+  \overline g(q):=\mathbb E[g_X(q)],
+  \qquad
+  \widehat g_m(q):=\frac1m\sum_{i=1}^m g_{X_i}(q)
+\]
+of \(\overline G_N\) and \(\widehat G_{N,m}\), respectively.  The envelope
+assumption and Tonelli's theorem give
+\[
+\begin{split}
+  \mathbb E\operatorname{TV}(\overline G_N,\widehat G_{N,m})
+  &=\frac12\int\mathbb E|\widehat g_m(q)-\overline g(q)|\,dq\\
+  &\le\frac12\int
+  \sqrt{\mathbb E[\widehat g_m(q)-\overline g(q)]^2}\,dq\\
+  &=\frac1{2\sqrt m}\int\sqrt{\operatorname{Var}\{g_X(q)\}}\,dq\\
+  &\le\frac{\mathcal A_N(z)}{2\sqrt m}.
+\end{split}
+\tag{A26}
+\]
+Replacing one component changes
+\(\operatorname{TV}(\overline G_N,\widehat G_{N,m})\) by at most
+\[
+  \frac1{2m}\int|g_x(q)-g_{x'}(q)|\,dq\le\frac1m.
+\]
+Lemma~\ref{lem:bounded-differences} and (A26) therefore imply
+\[
+  \Pr\!\left\{
+  \operatorname{TV}(\overline G_N,\widehat G_{N,m})>
+  \frac{\mathcal A_N(z)}{2\sqrt m}+t\right\}
+  \le e^{-2mt^2}.
+  \tag{A27}
+\]
+Moreover, \(\lambda_N\le\mathbb E e(X)\), and the analogue of (A18) gives
+\[
+  \Pr\{\mathbb E e(X)>\overline e_m+r\}\le e^{-2mr^2}.
+  \tag{A28}
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:anytime-tv}]
+At checkpoint \(m_j\), substitute
+\(r=r_L(j)\) in (A28) and
+\(t=\sqrt{\log(1/(\alpha_T\omega_j))/(2m_j)}\) in (A27).  Combine these
+events with the bias event (A18).  Summing their failure probabilities over
+all checkpoints gives \(\alpha_L+\alpha_T+\alpha_b=\alpha\).
+
+On the resulting simultaneous event, triangle inequality and
+Lemma~\ref{lem:mixture-contraction} give
+\[
+\begin{split}
+  \operatorname{TV}(\Pi_z^A,\widehat G_{N,m_j})
+  &\le \beta_N(z)
+  +\operatorname{TV}(\overline\Pi_N,\overline G_N)
+  +\operatorname{TV}(\overline G_N,\widehat G_{N,m_j})\\
+  &\le \overline g_z+u_b(j)+u_L(j)+c_{\operatorname{TV}}(j).
+\end{split}
+\]
+The cap at one is universal.  Because the event is simultaneous in \(j\), the
+same argument is valid at a checkpoint-valued stopping time.
+\end{proof}
+
+\subsection{Gaussian evaluation of the TV envelope}
+
+Write \(\varphi_{\mu,\Sigma}\) for the density of
+\(\mathcal N(\mu,\Sigma)\).  Under the Gaussian specification in
+\eqref{eq:gaussian-random-means}, a direct comparison of normalizing constants
+gives
+\[
+  g_m(q)^2=(4\pi)^{-d/2}\det(V)^{-1/2}
+  \varphi_{q,V/2}(m).
+  \tag{A29}
+\]
+Integrating (A29) over \(m\sim\mathcal N(\mu,A)\), using the Gaussian
+convolution identity, yields
+\[
+  \mathbb E[g_{m_X}(q)^2]
+  =(4\pi)^{-d/2}\det(V)^{-1/2}
+  \varphi_{\mu,A+V/2}(q).
+  \tag{A30}
+\]
+Let \(B=A+V/2\).  Since
+\[
+  \int_{\mathbb R^d}
+  \exp\!\left[-\tfrac14(q-\mu)^\top B^{-1}(q-\mu)\right]dq
+  =(4\pi)^{d/2}\det(B)^{1/2},
+\]
+taking the square root of (A30) and integrating gives
+\[
+\begin{split}
+  \int_{\mathbb R^d}\sqrt{\mathbb E[g_{m_X}(q)^2]}\,dq
+  &=2^{d/4}\det(A+V/2)^{1/4}\det(V)^{-1/4}\\
+  &=\left\{\frac{\det(V+2A)}{\det V}\right\}^{1/4}\\
+  &=\det(I+2V^{-1/2}AV^{-1/2})^{1/4}.
+\end{split}
+\tag{A31}
+\]
+This proves \eqref{eq:gaussian-envelope}; taking \(d=1\), \(V=v\), and
+\(A=a^2\) gives \eqref{eq:gaussian-envelope-scalar}.
+If the eigenvalues of \(V\) are of order \(N^{-1}\) and those of \(A\) are
+of order one, (A31) is of order \(N^{d/4}\).  Hence its contribution in
+(A26) vanishes whenever \(M/N^{d/2}\to\infty\), establishing the stated
+sufficient scaling.

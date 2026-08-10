@@ -1,0 +1,32 @@
+.DS_Store
+._*
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+build/
+dist/
+
+# Local source material and scratch renders.
+tmp/
+references/
+
+# LaTeX build products; the archival PDF is kept under output/pdf/.
+paper/*.aux
+paper/*.bbl
+paper/*.bcf
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.run.xml
+paper/*.synctex.gz
+paper/main.pdf
+paper/rendered/
+
+# Experiment staging files. Curated CSV/JSON artifacts remain tracked.
+artifacts/staging/
