@@ -1,0 +1,67 @@
+{
+  "packages": {
+    "matplotlib": "3.10.8",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "scipy": "1.16.3"
+  },
+  "parameters": {
+    "alpha": 0.05,
+    "gaussian_seed": 20260810,
+    "gaussian_tolerance": 0.1,
+    "logistic_seed": 20260811,
+    "logistic_tolerance": 0.2,
+    "max_components": 5000,
+    "minimum_components": 20,
+    "trials": 1000
+  },
+  "python_version": "3.12.9",
+  "run_context": {
+    "blas": {
+      "configuration": "USE_64BITINT=1 DYNAMIC_ARCH=1 DYNAMIC_OLDER= NO_CBLAS= NO_LAPACK= NO_LAPACKE= NO_AFFINITY=1 USE_OPENMP= SANDYBRIDGE MAX_THREADS=3",
+      "found": true,
+      "name": "openblas64",
+      "version": "0.3.23.dev"
+    },
+    "command": [
+      "python",
+      "scripts/run_all_experiments.py",
+      "--output-directory",
+      "artifacts/results",
+      "--trials",
+      "1000",
+      "--max-components",
+      "5000",
+      "--minimum-components",
+      "20",
+      "--gaussian-tolerance",
+      "0.1",
+      "--logistic-tolerance",
+      "0.2",
+      "--alpha",
+      "0.05",
+      "--seed",
+      "20260810"
+    ],
+    "platform": {
+      "machine": "arm64",
+      "python_implementation": "CPython",
+      "release": "25.3.0",
+      "system": "Darwin"
+    },
+    "requirements_lock_sha256": "e81b95587d523924dfed7a9c4bc3fb81f2b3b1711f4c99373901b04dcd663837",
+    "source": {
+      "commit": "62dd8253b048a83be23d6c842db57fd5fdfe390f",
+      "tracked_files_dirty": false
+    }
+  },
+  "schema_version": 1,
+  "sha256": {
+    "gaussian_summary.json": "db7c412f31cc6ceabacd6df0fe93b418cddf42a22af9208ff091c9c86a612d52",
+    "gaussian_trajectories.csv": "45fa062d6281c26ef734e96ae22a18a083a9a228e579d3d107aa57e20569c641",
+    "gaussian_trials.csv": "5dce0d7a5c69e0ba563fa1014dc5cbddf368a1d5672d242b423c23148754e27a",
+    "logistic_summary.json": "d58645ea4abce679336d0b81fc17051277573c36a9d2c67cdcfe5257b3a02a92",
+    "logistic_trajectories.csv": "f4db7d30925c74b89929f7cd1a0c0b7f1bb069fdfe35d2bfa785df5c236a862c",
+    "logistic_trials.csv": "0902bb17ec57cd50527ab77a9a7096271049b1d880c7591d51fe53e157424afc"
+  }
+}
