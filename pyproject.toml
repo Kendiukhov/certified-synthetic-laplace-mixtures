@@ -9,7 +9,7 @@ description = "Finite-sample certificates and adaptive stopping for posterior La
 readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
-authors = [{name = "Anonymous Authors"}]
+authors = [{name = "Ihor Kendiukhov", email = "kenduhov.ig@gmail.com"}]
 dependencies = [
   "matplotlib>=3.8",
   "numpy>=1.26",

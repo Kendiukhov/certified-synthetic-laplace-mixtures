@@ -1,6 +1,6 @@
 # Finite-sample certification for synthetic-data Laplace mixtures
 
-This repository accompanies the anonymous manuscript *When Are Enough
+This repository accompanies Ihor Kendiukhov's manuscript *When Are Enough
 Synthetic Datasets Enough? Finite-Sample Certification for Laplace Posterior
 Mixtures*. It studies a common downstream Bayesian workflow: generate several
 posterior-predictive synthetic datasets, fit the downstream model to each
@@ -69,8 +69,11 @@ smaller check, pass `--trials 10`; all command-line options are listed by
   regression tests.
 - `scripts/`: deterministic experiment and figure builders.
 - `artifacts/`: curated raw experiment outputs and run manifest.
-- `paper/`: anonymous LaTeX manuscript, verified bibliography, tables, and
+- `paper/`: research LaTeX manuscript, verified bibliography, tables, and
   vector figures.
+- `submission/springer_machine_learning/`: identified Springer *Machine
+  Learning* manuscript, mandatory contribution sheet, cover letter, flat source
+  archive, and author-confirmation checklist.
 - `notes/literature.md`: primary-source audit used to verify every cited
   reference.
 - `output/pdf/`: final manuscript after rendered-page inspection.
@@ -78,6 +81,5 @@ smaller check, pass `--trials 10`; all command-line options are listed by
 
 ## License
 
-The code is released under the MIT License. The repository contains no author
-names, affiliations, acknowledgments, or machine-specific paths in tracked
-research artifacts.
+The code is released under the MIT License. Correspondence about the research
+may be addressed to Ihor Kendiukhov at `kenduhov.ig@gmail.com`.

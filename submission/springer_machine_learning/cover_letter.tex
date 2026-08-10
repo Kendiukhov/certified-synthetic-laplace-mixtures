@@ -1,0 +1,78 @@
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{
+  pdftitle={Cover Letter: Finite-Sample Certification for Laplace Posterior Mixtures},
+  pdfauthor={Ihor Kendiukhov}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\pagestyle{empty}
+
+\begin{document}
+
+10 August 2026
+
+Professor Michelangelo Ceci\\
+Editor-in-Chief, \emph{Machine Learning}
+
+Dear Professor Ceci and Editors,
+
+Please consider the manuscript ``When Are Enough Synthetic Datasets Enough?
+Finite-Sample Certification for Laplace Posterior Mixtures'' as an Original
+Paper in \emph{Machine Learning}.
+
+The paper addresses a practical gap between two recent lines of machine
+learning research. Consistency theory for Bayesian inference from synthetic
+data concerns an ideal infinite mixture of exact posteriors, whereas
+computable Laplace diagnostics assess one approximate posterior at a time. We
+combine these ideas into a conditional finite-sample certificate that
+separates synthesis bias, finite-mixture error, and componentwise Laplace
+error. Simultaneous bounds over predeclared checkpoints give an adaptive rule
+for the number of synthetic datasets: stop at the first certified checkpoint,
+or report non-certification when more datasets cannot repair the dominant
+error. This directly supports reliable probabilistic learning from synthetic
+training data and makes the actionable bottleneck visible.
+
+The evidence consists of a deterministic error decomposition, a
+no-transcript-only-bias result, optional-stopping-valid query and
+bounded-kernel distribution certificates, a provider-assisted audit, and a
+fail-closed scalar-logistic specialization of a computable Laplace bound. In
+eight controlled Gaussian or quadrature-audited logistic scenarios, 8,000
+trials for each certification route produced no uncovered query error;
+incompatible synthesis and weak curvature caused the intended abstention.
+Separate Gaussian distribution audits covered all 3,000 trials. We state the
+scope narrowly: these benchmarks validate the finite-sample mechanism, not a
+production synthesizer, and validity remains conditional on independent
+synthetic draws, a justified synthesis-bias input, and verified component
+bounds.
+
+The manuscript, code, tests, locked environment, and raw result artifacts are
+available at
+\url{https://github.com/Kendiukhov/certified-synthetic-laplace-mixtures}.
+The required 1--2 page MLJ Contribution Information Sheet accompanies this
+submission. The manuscript contains data/code availability, ethics, author
+contribution, and substantive generative-artificial-intelligence-use
+statements.
+
+\textbf{Author confirmation required before submission.} Provisional
+statements: this work has not been published in a peer-reviewed venue, is not
+under consideration elsewhere, and has no conference-paper overlap; all
+material reused from the public pre-submission repository is disclosed above;
+the author received no specific funding and has no relevant competing
+interests; the author has reviewed and approved every part of the submission,
+accepts responsibility for it, and has institutional authority to submit it.
+
+Thank you for your consideration.
+
+Sincerely,
+
+Ihor Kendiukhov\\
+Institute of Medical Genetics and Applied Genomics\\
+University of T\"ubingen, T\"ubingen, Germany\\
+\href{mailto:kenduhov.ig@gmail.com}{kenduhov.ig@gmail.com}
+
+\end{document}

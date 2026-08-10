@@ -89,17 +89,20 @@ registered tolerance}.  The termwise report then says whether the next unit
 of work should buy more datasets, larger datasets, a better component
 approximation, or a revised synthesis model.
 
+\Cref{fig:trajectories} previews how the three certificate terms evolve in
+the controlled scenarios and why some paths correctly abstain.
+
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/certificate_trajectories.pdf}
   \caption{Representative first-run certificate paths.  Each stack is the
   query-specific bound in \cref{eq:intro-decomposition}: synthesis bias
-  (blue), the simultaneous finite-mixture radius (pink), and the observed mean
-  Laplace bound (green).  The black line is their sum, the dotted line is the
-  evaluation-only actual error, and the dashed line is the predeclared
+  (forward hatch), the simultaneous finite-mixture radius (backward hatch),
+  and the observed mean Laplace bound (cross-hatch).  The solid line is their
+  sum, the dotted line is the evaluation-only actual error, and the dashed line is the predeclared
   tolerance.  Top: exact Gaussian components with tolerance $0.10$.  Bottom:
-  logistic components with tolerance $0.20$.  More components shrink the pink
-  term but cannot remove incompatible-synthesis bias or a vacuous
-  weak-curvature component diagnostic.}
+  logistic components with tolerance $0.20$.  More components shrink the
+  finite-mixture layer but cannot remove incompatible-synthesis bias or a vacuous
+  weak-curvature component diagnostic}
   \label{fig:trajectories}
 \end{figure*}
