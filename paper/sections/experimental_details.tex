@@ -1,6 +1,11 @@
 \section{Experimental details}
 \label{app:experimental-details}
 
+% Continue the main-text table sequence, as required by the journal, rather
+% than switching to appendix-prefixed table numbers.
+\renewcommand{\thetable}{\arabic{table}}
+\setcounter{table}{3}
+
 This appendix records the exact benchmark distributions, evaluation
 quantities, and numerical checks behind \cref{sec:experiments}.  Metrics are
 transcribed from the final JSON and CSV artifacts; the KGB failure breakdown
@@ -55,13 +60,14 @@ $V\sim\mathcal N(m_j,\Sigma_j)$, completing the square for the
 unit-amplitude RBF kernel
 $k_\ell(u,v)=\exp\{-\lVert u-v\rVert^2/(2\ell^2)\}$ gives
 \[
-  K_{ij}:=\E[k_\ell(U,V)]
-  =\det\!\left(I+\frac{\Sigma_i+\Sigma_j}{\ell^2}\right)^{-1/2}
-  \exp\!\left[
-    -\frac{1}{2\ell^2}(m_i-m_j)^\top
+\begin{aligned}
+  K_{ij}&:=\E[k_\ell(U,V)]\\
+  &=\det\!\left(I+\frac{\Sigma_i+\Sigma_j}{\ell^2}\right)^{-1/2}
+  \exp\!\left[-\frac{1}{2\ell^2}(m_i-m_j)^\top\right.\\
+  &\hspace{31mm}\left.{}
     \left(I+\frac{\Sigma_i+\Sigma_j}{\ell^2}\right)^{-1}
-    (m_i-m_j)
-  \right].
+    (m_i-m_j)\right].
+\end{aligned}
   \tag{E1}
 \]
 Thus, for Gaussian mixtures $P=\sum_i w_iP_i$ and
@@ -169,7 +175,7 @@ largest Laplace grid-mass error is $2.22\times10^{-16}$.  These are floating-
 point diagnostics, not interval-arithmetic proofs.
 
 % Source: artifacts/results/logistic_summary.json, reference_metrics.
-\begin{table*}[t]
+\begin{sidewaystable}[t]
   \centering
   \small
   \setlength{\tabcolsep}{4.5pt}
@@ -190,7 +196,7 @@ point diagnostics, not interval-arithmetic proofs.
     Weak curvature & 5000 & 8193 & 1.53802 / .05661 / .67525 / .91299 & .31655 / .00694 / .06895 / .25939\\
     \bottomrule
   \end{tabular}
-\end{table*}
+\end{sidewaystable}
 
 The four positive pieces in \cref{tab:logistic-grid} are distances, not an
 additive identity: the first three upper-bound the fourth by the triangle
@@ -221,6 +227,9 @@ candidate verifies every assumption, the state is ``no valid radius pair.''
 In all three cases the returned TV bound is one.  A theorem bound that is
 valid but at least one after capping is also recorded as applied but
 nontrivial=false.
+
+\Cref{tab:kgb-failures} separates the exact predictive mass of useful,
+vacuous, and failed diagnostic outcomes.
 
 % Source: exact predictive weights and component states underlying
 % artifacts/results/logistic_summary.json. Rounded percentages may not sum
@@ -272,6 +281,9 @@ then includes the downstream diagnostic required for the reported mixture.
 This repeated appearance is valid and can be conservative, as anticipated by
 the sample-path decomposition.  All experiments use target-gap budget zero
 because the two target posteriors are identical by benchmark construction.
+
+\Cref{tab:provider-audit} summarizes the resulting provider-route
+conservatism at the selected checkpoints.
 
 % Source: means over artifacts/results/{gaussian,logistic}_trials.csv.
 \begin{table}[t]
@@ -329,3 +341,6 @@ metrics are generated only after the query trials; they do not affect the
 stopping path.  Raw per-trial results and the representative checkpoint
 trajectories are retained so that every mean, interval, and figure can be
 recomputed rather than read from formatted tables.
+
+% Flush appendix tables before the journal declarations and references.
+\clearpage

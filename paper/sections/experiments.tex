@@ -70,7 +70,7 @@ distribution-level audits under their additional assumptions.
 
 % Source: artifacts/results/gaussian_summary.json and
 % artifacts/results/logistic_summary.json from the final 1,000-trial run.
-\begin{table*}[t]
+\begin{sidewaystable}[t]
   \centering
   \small
   \setlength{\tabcolsep}{3pt}
@@ -96,7 +96,7 @@ distribution-level audits under their additional assumptions.
     Logistic & Weak curvature & .20 & 0\% & 5000 & 1.0293 & .00236 & .00236 & 32.0 (100\%) & 5000 (0\%)\\
     \bottomrule
   \end{tabular}
-\end{table*}
+\end{sidewaystable}
 
 The external-budget certificate covered the realized query error in all
 1,000 runs of every scenario.  The provider-audit certificate did as well.
@@ -132,17 +132,27 @@ This comparison measures conservatism, not avoidable implementation overhead;
 the oracle observes the unknown target error and can benefit from cancellation
 among the three terms.
 
+\Cref{fig:adaptive-budget} summarizes the resulting certified and oracle
+budgets and their stop rates.
+
 \begin{figure*}[t]
   \centering
   \includegraphics[width=.96\textwidth]{figures/adaptive_budget_comparison.pdf}
   \caption{Certified adaptive budget versus the evaluation-only oracle first
   crossing.  Bars show mean $M$ on a log scale; labels give certified/oracle
   stop rates.  A bar at 5,000 for a non-stopping scenario denotes exhaustion
-  of the predeclared budget, not successful certification.}
+  of the predeclared budget, not successful certification}
   \label{fig:adaptive-budget}
 \end{figure*}
 
+% Keep experiment tables and figures with the results rather than allowing
+% the journal class to defer them beyond the reference list.
+\clearpage
+
 \subsection{Component diagnostics expose when Laplace is the bottleneck}
+
+\Cref{tab:kgb-diagnostics} reports how often the specialized diagnostic
+applies and whether it improves the registered query bound.
 
 % Source: artifacts/results/logistic_summary.json; probabilities are under
 % each scenario's exact finite posterior-predictive count distribution.
@@ -203,6 +213,9 @@ $0.5$, all MMD terms are available in closed form for Gaussian mixtures
 density envelope in \cref{eq:gaussian-envelope-scalar}; only the realized TV
 distance used to assess it is integrated on a 2,049-point grid.
 
+\Cref{tab:distribution-audits} reports the repeated distribution-level
+comparisons.
+
 % Source: scenario means in artifacts/results/gaussian_summary.json from the
 % repeated 128-component distribution audits.
 \begin{table}[t]
@@ -233,6 +246,9 @@ numerical reference and therefore cannot establish failures smaller than the
 grid error.  Neither result upgrades the logistic grid distances to certified
 distributional guarantees.
 
+The dimension-sensitive sufficient scaling is plotted in
+\cref{fig:tv-dimension}.
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=.78\linewidth]{figures/gaussian_tv_dimension_scaling.pdf}
@@ -240,7 +256,7 @@ distributional guarantees.
   finite-mixture TV envelope is at most $0.20$, with component variance
   $v=1$ and isotropic random-mean variance $a^2I_d$.  The increase is a
   sufficient-bound effect, not a minimax lower bound.  At $d=20$, the three
-  curves require 631, 376,529, and 21,794,209,257 components.}
+  curves require 631, 376,529, and 21,794,209,257 components}
   \label{fig:tv-dimension}
 \end{figure}
 
@@ -252,6 +268,9 @@ interfaces are the practical defaults: demanding TV for narrow, randomly
 located components can make the sufficient envelope unusable long before
 component fitting itself is expensive.
 
+The coverage intervals for all eight scenarios are shown in
+\cref{fig:coverage}.
+
 \begin{figure*}[t]
   \centering
   \includegraphics[width=.96\textwidth]{figures/coverage_wilson.pdf}
@@ -262,6 +281,6 @@ component fitting itself is expensive.
   stops and otherwise at the 5,000-component budget cap---so it does not imply
   that the provider rule certified the requested tolerance.  The excess
   over the nominal 95\% line reflects conservative bounds, not evidence that
-  assumptions such as target congeniality have been tested.}
+  assumptions such as target congeniality have been tested}
   \label{fig:coverage}
 \end{figure*}

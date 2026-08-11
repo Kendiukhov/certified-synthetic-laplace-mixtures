@@ -4,6 +4,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools,bm}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{rotating}
 \usepackage{microtype}
 \usepackage{enumitem}
 \usepackage{xcolor}
@@ -18,7 +19,8 @@
   citecolor=linkblue,
   urlcolor=linkblue,
   pdftitle={When Are Enough Synthetic Datasets Enough? Finite-Sample Certification for Laplace Posterior Mixtures},
-  pdfauthor={Anonymous Authors}
+  pdfauthor={Ihor Kendiukhov},
+  pdfkeywords={Synthetic data, Bayesian inference, Laplace approximation, finite-sample certification, adaptive stopping, posterior mixtures}
 }
 \setlist{leftmargin=*,topsep=3pt,itemsep=2pt}
 
@@ -45,43 +47,45 @@
 
 \title{When Are Enough Synthetic Datasets Enough?\\
 Finite-Sample Certification for Laplace Posterior Mixtures}
-\author{Anonymous Authors}
+\author{Ihor Kendiukhov\\
+\small Institute of Medical Genetics and Applied Genomics, University of T\"ubingen\\
+\small T\"ubingen, Germany\\
+\small \href{mailto:kenduhov.ig@gmail.com}{kenduhov.ig@gmail.com}}
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Bayesian inference from synthetic data can be consistent when exact
-posteriors are averaged over arbitrarily many, sufficiently large
-posterior-predictive datasets.  Implementations instead use a finite, usually
-arbitrary number of datasets and often replace each posterior by a Gaussian
-Laplace approximation.  We give a conditional finite-sample certificate for
-that practical object.  Its error is the sum of three terms with different
-remedies: bias from the synthesis model, Monte Carlo error from using finitely
-many datasets, and the observed average of componentwise Laplace diagnostics.
-The synthesis term cannot be learned from synthetic releases alone; it must be
-supplied by a structural result or by a provider-assisted audit that also
-accounts for provider--analyst target mismatch.  For a predeclared bounded
-posterior query or bounded-kernel maximum mean discrepancy (MMD), a summable
-allocation of failure probability across checkpoints gives simultaneous
-finite-mixture bounds and therefore a valid first-passing rule for the number
-of datasets.  A Gaussian density-envelope result supplies
-a stronger total-variation certificate and exposes an exponential dependence
-on dimension.  We also implement a fail-closed specialization of a computable
-total-variation Laplace diagnostic for scalar logistic components.  Across
-eight exact-Gaussian or quadrature-audited logistic scenarios, all query
-certificates cover in 1,000/1,000 trials (95\% Wilson interval
-$[0.996,1]$), while incompatible synthesis and weak curvature trigger the
-intended non-certification; an informative-prior logistic scenario shows
-that the paired provider audit can also stop in a non-Gaussian model.
-Repeated Gaussian MMD and total-variation audits
-also cover in every trial; the total-variation audit compares an analytic
-certificate with a grid-evaluated realized distance and exposes substantial
-conservatism.  The results
-are deliberately conditional: they certify neither congeniality nor
-unverified numerical optimization.
+Generating another synthetic dataset reduces sampling noise, but it cannot
+repair a biased synthesis model or an inaccurate posterior approximation.
+We make this distinction operational by certifying a finite mixture of
+Gaussian Laplace approximations.  For a predeclared bounded posterior
+quantity, the certificate adds three interpretable terms: synthesis bias,
+finite-mixture error, and average certified component-approximation bound.  A
+simultaneous concentration bound controls every registered checkpoint,
+thereby validating the first checkpoint that meets a chosen tolerance.  We
+give an analogous result for bounded-kernel maximum mean discrepancy, a
+distance between distributions, and a stronger but dimension-sensitive Gaussian
+total-variation bound.
+
+The method deliberately refuses to infer synthesis bias from synthetic
+releases: that term must be supplied externally or bounded through a paired
+provider audit that allows for mismatch between the provider's and
+analyst's posterior targets.  Component checks also fail safely when their
+assumptions cannot be verified.  Across 8,000 trials in eight controlled
+Gaussian and scalar logistic scenarios, both certification routes covered
+every realized query error; each scenario's 1,000/1,000 successes correspond to a
+two-sided 95\% confidence interval of $[0.9962,1]$.  The external-bias rule
+stopped in well-behaved benchmarks, whereas incompatible synthesis and weak
+curvature caused non-certification.  These experiments validate the
+finite-sample mechanism, not arbitrary production synthesis; validity still
+requires independent synthetic draws and verified component bounds.
 \end{abstract}
+
+\noindent\textbf{Keywords:} synthetic data; Bayesian inference; Laplace
+approximation; finite-sample certification; adaptive stopping; posterior
+mixtures.
 
 \input{sections/introduction}
 \input{sections/method}

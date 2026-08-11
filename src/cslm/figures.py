@@ -44,6 +44,13 @@ _COLORS = {
     "provider": "#AA3377",
     "oracle": "#66CCEE",
 }
+_HATCHES = {
+    "synthetic": "///",
+    "mixture": "\\\\\\",
+    "laplace": "xxx",
+    "adaptive": "///",
+    "oracle": "\\\\\\",
+}
 
 
 def _configure_style() -> None:
@@ -71,7 +78,12 @@ def _save_figure(figure: plt.Figure, output_stem: Path) -> dict[str, Path]:
     png_path = output_stem.with_suffix(".png")
     figure.savefig(
         pdf_path,
-        metadata={"Creator": "Anonymous research artifact", "CreationDate": None},
+        metadata={
+            "Title": output_stem.stem.replace("_", " ").title(),
+            "Author": "Ihor Kendiukhov",
+            "Creator": "Matplotlib",
+            "CreationDate": None,
+        },
     )
     figure.savefig(
         png_path,
@@ -157,7 +169,7 @@ def _plot_certificate_trajectories(
                 frame["external_mixture_bound"].to_numpy(dtype=float),
                 frame["component_bound"].to_numpy(dtype=float),
             ]
-            axis.stackplot(
+            stacked_areas = axis.stackplot(
                 sample_count,
                 terms,
                 colors=[
@@ -166,8 +178,19 @@ def _plot_certificate_trajectories(
                     _COLORS["laplace"],
                 ],
                 alpha=0.72,
-                linewidth=0.0,
+                edgecolor="#333333",
+                linewidth=0.25,
             )
+            for area, hatch in zip(
+                stacked_areas,
+                (
+                    _HATCHES["synthetic"],
+                    _HATCHES["mixture"],
+                    _HATCHES["laplace"],
+                ),
+                strict=True,
+            ):
+                area.set_hatch(hatch)
             axis.plot(
                 sample_count,
                 frame["external_certificate"],
@@ -197,9 +220,27 @@ def _plot_certificate_trajectories(
                 )
     figure.supxlabel("Mixture components $M$")
     legend_handles = [
-        Patch(facecolor=_COLORS["synthetic"], alpha=0.72, label="Synthetic bias"),
-        Patch(facecolor=_COLORS["mixture"], alpha=0.72, label="Finite mixture"),
-        Patch(facecolor=_COLORS["laplace"], alpha=0.72, label="Laplace"),
+        Patch(
+            facecolor=_COLORS["synthetic"],
+            edgecolor="#333333",
+            hatch=_HATCHES["synthetic"],
+            alpha=0.72,
+            label="Synthetic bias",
+        ),
+        Patch(
+            facecolor=_COLORS["mixture"],
+            edgecolor="#333333",
+            hatch=_HATCHES["mixture"],
+            alpha=0.72,
+            label="Finite mixture",
+        ),
+        Patch(
+            facecolor=_COLORS["laplace"],
+            edgecolor="#333333",
+            hatch=_HATCHES["laplace"],
+            alpha=0.72,
+            label="Laplace",
+        ),
         Line2D([], [], color=_COLORS["total"], label="Total certificate"),
         Line2D(
             [], [], color=_COLORS["actual"], linestyle=":", label="Actual error"
@@ -313,6 +354,9 @@ def _plot_budget_comparison(
             adaptive,
             width,
             color=_COLORS["synthetic"],
+            edgecolor="#333333",
+            linewidth=0.4,
+            hatch=_HATCHES["adaptive"],
             label="Certified adaptive",
         )
         axis.bar(
@@ -322,6 +366,7 @@ def _plot_budget_comparison(
             color=_COLORS["oracle"],
             edgecolor="#444444",
             linewidth=0.4,
+            hatch=_HATCHES["oracle"],
             label="Oracle first crossing",
         )
         fixed_budget = float(inputs[family]["summary"]["settings"]["max_components"])
@@ -437,11 +482,6 @@ def _plot_tv_dimension_scaling(output_directory: Path) -> dict[str, Path]:
         title=r"Mean/component variance ratio",
         title_fontsize=7,
         loc="upper left",
-    )
-    axis.set_title(
-        "Fixed-time 95% Gaussian envelope",
-        loc="left",
-        fontsize=7.5,
     )
     return _save_figure(figure, output_directory / "gaussian_tv_dimension_scaling")
 

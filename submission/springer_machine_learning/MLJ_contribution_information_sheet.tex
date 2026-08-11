@@ -1,0 +1,132 @@
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{
+  pdftitle={MLJ Contribution Information Sheet: Finite-Sample Certification for Laplace Posterior Mixtures},
+  pdfauthor={Ihor Kendiukhov}
+}
+\setlist{leftmargin=1.25em,topsep=2pt,itemsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries MLJ Contribution Information Sheet}\par
+  \vspace{4pt}
+  {\bfseries When Are Enough Synthetic Datasets Enough?\par
+  Finite-Sample Certification for Laplace Posterior Mixtures}\par
+  \vspace{3pt}
+  Ihor Kendiukhov\par
+  Institute of Medical Genetics and Applied Genomics, University of T\"ubingen\par
+  \href{mailto:kenduhov.ig@gmail.com}{kenduhov.ig@gmail.com}
+\end{center}
+
+\textbf{1. What is the main claim, and why is it important to machine learning?}
+
+The paper's main claim is conditional and finite-sample: given an externally
+justified or provider-audited bound on synthetic-data bias and valid
+componentwise Laplace-approximation bounds, the error of a finite posterior
+mixture can be certified as the sum of three interpretable terms---synthesis
+bias, finite-mixture error, and average certified component-approximation bound. A
+simultaneous concentration bound over predeclared checkpoints turns the only
+term that necessarily decreases with the number of synthetic datasets into an
+adaptive, first-passing stopping rule. The rule either returns the first
+certified mixture size or explicitly reports non-certification.
+
+This matters to machine learning because the learning task is to approximate a
+target Bayesian posterior, or a declared posterior quantity, using models fit
+to synthetic training datasets. Existing asymptotic consistency theory does
+not choose a finite number of datasets, while an error diagnostic for one
+Laplace approximation does not automatically control a mixture. The proposed
+certificate identifies whether additional synthetic datasets can help or
+whether the bottleneck is the synthesis model or component approximation.
+
+\textbf{2. What precise evidence supports the claim, and what are its implications?}
+
+The theoretical evidence comprises the following results.
+
+\begin{itemize}
+  \item A deterministic sample-path proposition establishes the three-term
+  decomposition for total variation and norm-based integral probability
+  metrics. Every generated component, including a poorly approximated one,
+  remains in the observed average.
+  \item A no-transcript-only-bias proposition proves that no nontrivial,
+  uniformly valid synthesis-bias certificate can be inferred from synthetic
+  releases and downstream fits alone. The paper therefore gives two explicit
+  interfaces: an external bias budget and a paired provider audit with a
+  provider--analyst target-gap allowance.
+  \item An anytime bounded-kernel maximum mean discrepancy theorem and a
+  bounded-query corollary hold simultaneously at all registered checkpoints.
+  This makes optional stopping at the first passing checkpoint valid. A
+  provider-assisted query corollary and a stronger, dimension-sensitive
+  Gaussian total-variation theorem cover two additional use cases.
+  \item The implementation specializes a published computable
+  total-variation Laplace diagnostic to scalar binomial-logistic components.
+  Analytic constants are checked against the assumptions; failed checks
+  return a worst-case bound or non-certification rather than a heuristic
+  number.
+\end{itemize}
+
+The empirical evidence is a controlled validation of the mechanism, not a
+claim about arbitrary production synthesizers. Eight Gaussian or
+quadrature-audited scalar-logistic scenarios were each repeated 1,000 times.
+For both the external-bias and provider-audit routes, the returned query bound
+covered the realized query error in every trial; within each scenario,
+1,000/1,000 successes give a two-sided 95\% Wilson interval of
+$[0.9962,1]$. The external rule stopped at 512 components in the nominal
+Gaussian and logistic cases, at 256 in the informative-prior logistic case,
+and at 1,024 for small synthetic Gaussian datasets. Incompatible synthesis
+and weak curvature caused the intended non-certification. The provider route
+also stopped in the nominal Gaussian case at 5,000 components and in the
+informative-prior logistic case at 4,096. Separate maximum mean discrepancy
+and grid-evaluated total-variation audits covered all 3,000 Gaussian trials.
+These results demonstrate coverage and abstention under controlled,
+checkable assumptions; they do not empirically establish those assumptions in
+an external application.
+
+\textbf{3. Which papers are closest, and how does this paper differ?}
+
+\begin{itemize}
+  \item R\"ais\"a, J\"alk\"o, and Honkela (2025), ``On Consistent Bayesian
+  Inference from Synthetic Data,'' \emph{Journal of Machine Learning Research}
+  26(74):1--65,
+  \url{https://www.jmlr.org/papers/v26/23-1428.html}. Their work establishes
+  asymptotic consistency for an infinite mixture of exact synthetic-data
+  posteriors under compatibility and common-limit assumptions. The submitted
+  paper adds finite-mixture concentration, component-approximation error, a
+  finite-bias interface, and an adaptive stopping decision; it does not weaken
+  their assumptions.
+  \item Kasprzak, Giordano, and Broderick (2025), ``How Good Is Your Laplace
+  Approximation of the Bayesian Posterior?'' \emph{Journal of Machine Learning
+  Research} 26(87):1--81,
+  \url{https://www.jmlr.org/papers/v26/24-0619.html}. They provide computable
+  finite-sample bounds for one Laplace approximation. The submitted paper
+  composes verified component bounds over a random finite mixture and adds
+  synthesis and sequential finite-mixture errors.
+  \item Reiter (2008), ``Selecting the Number of Imputed Data Sets when Using
+  Multiple Imputation,'' \emph{Statistics \& Probability Letters} 78:15--20,
+  \url{https://doi.org/10.1016/j.spl.2007.04.020}, and Jackson et al. (2022),
+  ``On Integrating the Number of Synthetic Data Sets $m$ into the `a priori'
+  Synthesis Approach,'' \emph{Privacy in Statistical Databases}:205--219,
+  \url{https://doi.org/10.1007/978-3-031-13945-1_15}, study how many
+  imputations or synthetic datasets to release for classical inferential
+  goals. Neither provides a posterior-distance decomposition with certified
+  Laplace components and an optional-stopping-valid error budget.
+\end{itemize}
+
+\textbf{4. Has any part been published previously?}
+
+No part of this work has appeared in a peer-reviewed journal or conference
+proceedings, and the manuscript is not under consideration elsewhere. A
+public pre-submission manuscript, code, and result artifacts are available at
+\url{https://github.com/Kendiukhov/certified-synthetic-laplace-mixtures}; this
+repository is disclosed for transparency and reproducibility and is not a
+separate peer-reviewed publication.
+
+\end{document}

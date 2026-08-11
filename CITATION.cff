@@ -1,10 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the accompanying anonymous manuscript."
+message: "If you use this software, please cite this research artifact and its accompanying manuscript."
 title: "When Are Enough Synthetic Datasets Enough? Finite-Sample Certification for Laplace Posterior Mixtures"
 type: software
 authors:
-  - family-names: "Authors"
-    given-names: "Anonymous"
+  - family-names: "Kendiukhov"
+    given-names: "Ihor"
+    email: "kenduhov.ig@gmail.com"
+    affiliation: "Institute of Medical Genetics and Applied Genomics, University of Tübingen"
 version: 0.1.0
 date-released: 2026-08-10
 license: MIT

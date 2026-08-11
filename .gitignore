@@ -28,5 +28,15 @@ paper/*.synctex.gz
 paper/main.pdf
 paper/rendered/
 
+# Springer submission build products; final PDFs and the source ZIP are tracked.
+submission/springer_machine_learning/*.aux
+submission/springer_machine_learning/*.bbl
+submission/springer_machine_learning/*.blg
+submission/springer_machine_learning/*.fdb_latexmk
+submission/springer_machine_learning/*.fls
+submission/springer_machine_learning/*.log
+submission/springer_machine_learning/*.out
+submission/springer_machine_learning/*.synctex.gz
+
 # Experiment staging files. Curated CSV/JSON artifacts remain tracked.
 artifacts/staging/
