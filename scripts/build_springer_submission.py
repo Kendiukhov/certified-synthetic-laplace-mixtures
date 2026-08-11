@@ -135,14 +135,10 @@ DECLARATIONS = r"""\backmatter
 \section*{Statements and Declarations}
 
 \subsection*{Funding}
-\textbf{Author confirmation required before submission.}
-Provisional wording: The author declares that no funds, grants, or other
-support were received during the preparation of this manuscript.
+No funding was received for this work.
 
 \subsection*{Competing interests}
-\textbf{Author confirmation required before submission.}
-Provisional wording: The author has no relevant financial or non-financial
-interests to disclose.
+The author has no relevant financial or non-financial interests to disclose.
 
 \subsection*{Ethics approval}
 Not applicable. This computational study used only simulated data and involved
@@ -171,8 +167,7 @@ builders are available under the MIT License at
 Not applicable.
 
 \subsection*{Author contributions}
-\textbf{Author confirmation required before submission.}
-Provisional CRediT statement: Ihor Kendiukhov---conceptualization, methodology,
+Ihor Kendiukhov---conceptualization, methodology,
 software, validation, formal analysis, investigation, data curation,
 visualization, writing--original draft, and writing--review and editing.
 
@@ -180,14 +175,9 @@ visualization, writing--original draft, and writing--review and editing.
 OpenAI Codex was used to assist with literature retrieval and metadata checks,
 mathematical derivations, software development, experiment execution and
 analysis, figure generation, and drafting and editing the manuscript.
-\textbf{Author confirmation required before submission:} the author reviewed,
-validated, and revised all mathematical claims, source metadata, code,
-numerical results, figures, and text, and accepts full responsibility for the
-content of the article.
-
-\subsection*{Acknowledgements}
-\textbf{Author confirmation required before submission.}
-No acknowledgements are currently listed.
+The author reviewed, validated, and revised all mathematical claims, source
+metadata, code, numerical results, figures, and text, and accepts full
+responsibility for the content of the article.
 
 \bibliography{references}
 

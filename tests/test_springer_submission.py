@@ -45,6 +45,42 @@ def test_generated_manuscript_satisfies_machine_learning_front_matter() -> None:
     assert 150 <= SCRIPT._abstract_word_count(manuscript) <= 250
 
 
+def test_final_submission_contains_no_provisional_author_markers() -> None:
+    manuscript = SCRIPT._assemble_manuscript(
+        {name: f"% {name}\n" for name in SCRIPT.SECTION_ORDER}
+    )
+    support_files = (
+        "MLJ_contribution_information_sheet.tex",
+        "cover_letter.tex",
+        "SUBMISSION_CHECKLIST.md",
+        "submission_metadata.md",
+    )
+    submission_directory = (
+        SCRIPT.REPOSITORY_ROOT / "submission" / "springer_machine_learning"
+    )
+
+    texts = [manuscript]
+    texts.extend(
+        (submission_directory / filename).read_text(encoding="utf-8")
+        for filename in support_files
+    )
+    for text in texts:
+        assert "Author confirmation required" not in text
+        assert "Provisional" not in text
+
+    assert "No funding was received for this work." in manuscript
+    assert "no relevant financial or non-financial interests" in manuscript
+    assert re.search(
+        r"accepts full\s+responsibility for the content of the article",
+        manuscript,
+    )
+    cover_letter = (submission_directory / "cover_letter.tex").read_text(
+        encoding="utf-8"
+    )
+    assert "No funding was received for this work" in cover_letter
+    assert "no specific funding" not in cover_letter
+
+
 def test_upload_manifest_is_flat_and_excludes_build_products() -> None:
     assert all("/" not in name for name in SCRIPT.SOURCE_PACKAGE_FILES)
     assert "manuscript.tex" in SCRIPT.SOURCE_PACKAGE_FILES

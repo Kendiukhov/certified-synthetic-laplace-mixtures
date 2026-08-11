@@ -3,28 +3,25 @@
 Checked against the official journal instructions and Springer Nature LaTeX
 support pages on 10 August 2026.
 
-## Blocking author confirmations
+## Author confirmations
 
-Do **not** upload the current PDFs until every bold provisional marker has
-been resolved. Ihor Kendiukhov must confirm or replace:
+Confirmed by Ihor Kendiukhov on 11 August 2026:
 
-- [ ] funding and grant support;
-- [ ] financial and non-financial competing interests;
-- [ ] no previous journal/conference publication, no concurrent submission,
-  and any thesis, workshop, report, or preprint overlap;
-- [ ] review and validation of the AI-assisted theory, citations, code,
+- [x] no funding or grant support;
+- [x] no relevant financial or non-financial competing interests;
+- [x] no previous peer-reviewed journal or conference publication and no
+  concurrent submission; the public pre-submission manuscript and repository
+  are disclosed;
+- [x] review and validation of the AI-assisted theory, citations, code,
   experiments, figures, and prose, plus acceptance of full responsibility;
-- [ ] institutional authority to submit;
-- [ ] no human, animal, clinical, patient, or third-party confidential data;
-- [ ] author-contribution roles;
-- [ ] acknowledgements, if any.
+- [x] institutional authority to submit;
+- [x] no human, animal, clinical, patient, or third-party confidential data;
+- [x] the stated author-contribution roles;
+- [x] no acknowledgements.
 
 The supplied author name, email, and affiliation are already incorporated.
 An ORCID may be added if desired, but it is optional and does not block
 submission.
-
-After confirmation, remove every occurrence of `Author confirmation required
-before submission` and replace provisional wording where necessary.
 
 ## Required files
 

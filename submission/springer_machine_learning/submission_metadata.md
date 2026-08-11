@@ -45,6 +45,36 @@ requires independent synthetic draws and verified component bounds.
 
 <https://github.com/Kendiukhov/certified-synthetic-laplace-mixtures>
 
-The declaration and prior-publication fields are intentionally not copied
-here because the author confirmations listed in `SUBMISSION_CHECKLIST.md`
-remain mandatory.
+## Portal-ready declarations
+
+**Funding:** No funding was received for this work.
+
+**Competing interests:** The author has no relevant financial or non-financial
+interests to disclose.
+
+**Ethics approval:** Not applicable. This computational study used only
+simulated data and involved no human participants, human tissue, animals, or
+clinical records.
+
+**Consent to participate:** Not applicable.
+
+**Consent for publication:** Not applicable.
+
+**Author contributions:** Ihor Kendiukhov---conceptualization, methodology,
+software, validation, formal analysis, investigation, data curation,
+visualization, writing--original draft, and writing--review and editing.
+
+**Previous publication and concurrent submission:** No part of this work has
+appeared in a peer-reviewed journal or conference proceedings, and the
+manuscript is not under consideration elsewhere. The public pre-submission
+manuscript, code, and result artifacts are disclosed through the repository
+above.
+
+**Acknowledgements:** None.
+
+**Use of generative artificial intelligence:** OpenAI Codex assisted with
+literature retrieval and metadata checks, mathematical derivations, software
+development, experiment execution and analysis, figure generation, and
+drafting and editing the manuscript. The author reviewed, validated, and
+revised all mathematical claims, source metadata, code, numerical results,
+figures, and text, and accepts full responsibility for the article.
